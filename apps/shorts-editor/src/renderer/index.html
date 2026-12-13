@@ -33,8 +33,22 @@
       <video id="srcVideo" controls class="hidden"></video>
       <label class="muted" for="note">메모 (선택) — 제품명, 꼭 넣을 말 등</label>
       <textarea id="note" rows="2" placeholder="예: 롬앤 쥬시래스팅 틴트 25번, 여쿨 타겟"></textarea>
+      <div class="row asr">
+        <label class="row"><input type="checkbox" id="asrOn" checked style="width:auto" /> 내레이션 받아쓰기</label>
+        <select id="asrQuality"></select>
+        <button id="asrOnlyBtn" class="small" disabled title="API 키 없이 받아쓰기만">받아쓰기만</button>
+      </div>
       <button id="planBtn" class="primary" disabled>Claude로 초벌 편집하기</button>
       <pre id="log"></pre>
+      <div id="transcriptBox" class="hidden">
+        <div class="row between">
+          <h2>받아쓰기</h2>
+          <span>
+            <button id="srtBtn" class="small">SRT 저장</button>
+          </span>
+        </div>
+        <div id="transcript"></div>
+      </div>
     </section>
 
     <section class="right">

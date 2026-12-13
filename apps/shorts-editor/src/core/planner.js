@@ -8,7 +8,7 @@ const { normalizePlan } = require('./normalize');
 const MODEL = 'claude-opus-5-5';
 
 // 장면 사진들을 Claude에게 보내 편집 계획을 받는다.
-async function makePlan({ apiKey, frames, duration, note }) {
+async function makePlan({ apiKey, frames, duration, note, transcript }) {
   const client = new Anthropic({ apiKey, timeout: 10 * 60 * 1000 });
 
   const content = [];
@@ -23,6 +23,7 @@ async function makePlan({ apiKey, frames, duration, note }) {
     type: 'text',
     text:
       `원본 길이: ${duration.toFixed(1)}초. 위 사진은 원본에서 뽑은 장면이다.\n` +
+      transcriptText(transcript) +
       (note ? `만든 사람 메모: ${note}\n` : '') +
       '규칙대로 릴스 편집 계획을 만들어줘.',
   });
@@ -56,6 +57,13 @@ async function makePlan({ apiKey, frames, duration, note }) {
     usage: res.usage,
     model: res.model,
   };
+}
+
+function transcriptText(transcript) {
+  if (!transcript) return '';
+  if (!transcript.segments.length) return '원본 음성: 내레이션 없음(무음 또는 말소리 없음).\n';
+  const lines = transcript.segments.map((s) => `[${s.start.toFixed(1)}~${s.end.toFixed(1)}s] ${s.text}`);
+  return `원본 음성 받아쓰기 (원본 기준 초, 자동 받아쓰기라 틀린 글자가 있을 수 있음):\n${lines.join('\n')}\n`;
 }
 
 module.exports = { makePlan, MODEL };

@@ -42,3 +42,9 @@ td select { min-width: 96px; }
 td:last-child { white-space: nowrap; }
 label.row { flex-wrap: nowrap; margin: 8px 0; }
 .preview .row { margin-bottom: 8px; }
+#asrQuality { width: auto; flex: 1; }
+.row.between { justify-content: space-between; }
+#transcript { max-height: 300px; overflow: auto; font-size: 13px; }
+#transcript .seg { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f3eef0; cursor: pointer; }
+#transcript .seg:hover { background: #faf5f7; }
+#transcript .t { color: #a23e62; font-variant-numeric: tabular-nums; white-space: nowrap; }

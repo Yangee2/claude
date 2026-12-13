@@ -73,4 +73,9 @@ function buildSrt(reel) {
     .join('\n');
 }
 
-module.exports = { buildAss, buildSrt };
+// 원본 전체 받아쓰기 SRT (원본 기준 시각)
+function buildTranscriptSrt(segments) {
+  return segments.map((s, i) => `${i + 1}\n${srtTime(s.start)} --> ${srtTime(s.end)}\n${s.text}\n`).join('\n');
+}
+
+module.exports = { buildAss, buildSrt, buildTranscriptSrt };

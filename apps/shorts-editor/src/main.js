@@ -8,6 +8,9 @@ const { extractFrames } = require('./core/frames');
 const { makePlan } = require('./core/planner');
 const { normalizeReel } = require('./core/normalize');
 const { renderReel } = require('./core/render');
+const { transcribe, MODELS } = require('./core/transcribe');
+const { alignCaptions } = require('./core/align');
+const { buildTranscriptSrt } = require('./core/subtitles');
 
 // ---- API 키: 운영체제 암호화(safeStorage)로 내 PC에만 저장 ----
 const keyFile = () => path.join(app.getPath('userData'), 'api-key.bin');
@@ -46,22 +49,58 @@ ipcMain.handle('video:pick', async () => {
 });
 
 // ---- Claude 초벌 편집 계획 ----
-ipcMain.handle('plan:make', async (e, { src, note }) => {
+ipcMain.handle('asr:models', () => Object.fromEntries(Object.entries(MODELS).map(([k, v]) => [k, v.label])));
+
+async function runTranscribe(src, quality, send) {
+  return transcribe(src, { quality, cacheDir: path.join(app.getPath('userData'), 'asr'), onProgress: send });
+}
+
+// 받아쓰기만 따로 (편집 계획 없이)
+ipcMain.handle('asr:run', async (e, { src, quality }) => {
+  const send = (msg) => e.sender.send('progress', msg);
+  const t = await runTranscribe(src, quality, send);
+  send(t.segments.length ? `받아쓰기 완료: ${t.segments.length}문장` : '말소리를 찾지 못했어요.');
+  return t;
+});
+
+ipcMain.handle('plan:make', async (e, { src, note, asrQuality }) => {
   const send = (msg) => e.sender.send('progress', msg);
   const apiKey = loadKey();
   if (!apiKey) throw new Error('먼저 Claude API 키를 넣어주세요.');
   const info = await probe(src);
+
+  let transcript = null;
+  if (asrQuality && info.hasAudio) {
+    try {
+      transcript = await runTranscribe(src, asrQuality, send);
+      send(transcript.segments.length ? `받아쓰기 완료: ${transcript.segments.length}문장` : '말소리가 없어 화면만 보고 편집해요.');
+    } catch (err) {
+      send(`받아쓰기 실패, 화면만 보고 계속해요: ${err.message}`);
+    }
+  }
+
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-frames-'));
   try {
     send(`장면 사진 뽑는 중… (원본 ${info.duration.toFixed(1)}초)`);
     const frames = await extractFrames(src, info.duration, work);
-    send(`Claude가 장면 ${frames.length}장을 보고 편집 계획을 짜는 중… (보통 30초~2분)`);
-    const { plan, usage, model } = await makePlan({ apiKey, frames, duration: info.duration, note });
+    send(`Claude가 장면 ${frames.length}장${transcript && transcript.segments.length ? '과 받아쓰기를' : '을'} 보고 편집 계획을 짜는 중… (보통 30초~2분)`);
+    const { plan, usage, model } = await makePlan({ apiKey, frames, duration: info.duration, note, transcript });
     send(`완료: 릴스 ${plan.reels.length}개 (토큰 입력 ${usage.input_tokens} / 출력 ${usage.output_tokens}, ${model})`);
-    return { plan, duration: info.duration };
+    return { plan, duration: info.duration, transcript };
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }
+});
+
+ipcMain.handle('captions:align', (_e, { reel, segments }) => alignCaptions(reel, segments));
+
+ipcMain.handle('asr:save-srt', async (_e, { src, segments }) => {
+  const dir = path.join(path.dirname(src), '편집결과');
+  fs.mkdirSync(dir, { recursive: true });
+  const out = path.join(dir, `${path.basename(src, path.extname(src))}_받아쓰기.srt`);
+  fs.writeFileSync(out, buildTranscriptSrt(segments), 'utf8');
+  shell.showItemInFolder(out);
+  return out;
 });
 
 // ---- 렌더 ----

@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { src: null, plan: null, current: 0, keepAudio: false };
+const state = { src: null, plan: null, current: 0, keepAudio: false, transcript: null };
 
 const ROLES = { hook: '훅', show: '보여주기', swatch: '발색', result: '결과', ending: '마무리' };
 const STYLES = { hook: '훅(크게)', body: '본문', ending: '마무리' };
@@ -55,6 +55,50 @@ $('pickBtn').onclick = async () => {
     $('srcVideo').src = v.url;
     $('srcVideo').classList.remove('hidden');
     $('planBtn').disabled = false;
+    $('asrOn').checked = v.hasAudio;
+    $('asrOn').disabled = !v.hasAudio;
+    $('asrOnlyBtn').disabled = !v.hasAudio;
+    setTranscript(null);
+  } catch (e) { log(errMsg(e), true); }
+};
+
+// ---------- 받아쓰기 ----------
+window.api.asrModels().then((models) => {
+  $('asrQuality').replaceChildren(...Object.entries(models).map(([k, label]) => el('option', { value: k, textContent: label, selected: k === 'normal' })));
+});
+
+function fmt(t) {
+  const m = Math.floor(t / 60);
+  return `${m}:${(t - m * 60).toFixed(1).padStart(4, '0')}`;
+}
+
+function setTranscript(t) {
+  state.transcript = t;
+  const segs = t ? t.segments : [];
+  $('transcriptBox').classList.toggle('hidden', !t);
+  $('transcript').replaceChildren(
+    ...(segs.length
+      ? segs.map((s) => el('div', { className: 'seg', title: '눌러서 원본에서 듣기', on: { click: () => seekSource(s.start) } },
+          el('span', { className: 't', textContent: fmt(s.start) }), el('span', { textContent: s.text })))
+      : [el('div', { className: 'muted', textContent: '말소리를 찾지 못했어요.' })])
+  );
+  $('srtBtn').disabled = !segs.length;
+  if (segs.length) state.keepAudio = true; // 내레이션이 있으면 원본 소리를 살린다
+}
+
+$('asrOnlyBtn').onclick = async () => {
+  $('asrOnlyBtn').disabled = true;
+  try {
+    setTranscript(await window.api.transcribe({ src: state.src.src, quality: $('asrQuality').value }));
+    if (state.plan) renderReel();
+  } catch (e) { log(errMsg(e), true); }
+  $('asrOnlyBtn').disabled = false;
+};
+
+$('srtBtn').onclick = async () => {
+  try {
+    const out = await window.api.saveTranscriptSrt({ src: state.src.src, segments: state.transcript.segments });
+    log(`저장됨: ${out}`);
   } catch (e) { log(errMsg(e), true); }
 };
 
@@ -62,7 +106,9 @@ $('planBtn').onclick = async () => {
   if (!(await refreshKey())) return log('먼저 API 키를 넣어주세요.', true);
   $('planBtn').disabled = true;
   try {
-    const { plan } = await window.api.makePlan({ src: state.src.src, note: $('note').value.trim() });
+    const asrQuality = $('asrOn').checked && !$('asrOn').disabled ? $('asrQuality').value : null;
+    const { plan, transcript } = await window.api.makePlan({ src: state.src.src, note: $('note').value.trim(), asrQuality });
+    if (transcript) setTranscript(transcript);
     if (!plan.reels.length) throw new Error('쓸 만한 장면을 찾지 못했어요. 메모에 제품과 원하는 장면을 적고 다시 시도해보세요.');
     state.plan = plan;
     state.current = 0;
@@ -105,6 +151,8 @@ function renderReel() {
   const idx = state.current;
   const total = reelTotal(reel);
   const rerender = () => renderReel();
+  const hasSpeech = Boolean(state.transcript && state.transcript.segments.length);
+  const plainReel = () => JSON.parse(JSON.stringify(reel, (k, v) => (k.startsWith('_') ? undefined : v)));
 
   const clipRows = reel.clips.map((c, i) =>
     el('tr', {},
@@ -137,8 +185,7 @@ function renderReel() {
   const doRender = async (kind, btn) => {
     btn.disabled = true;
     try {
-      const plain = JSON.parse(JSON.stringify(reel, (k, v) => (k.startsWith('_') ? undefined : v)));
-      const res = await window.api.render({ src: state.src.src, reel: plain, index: idx, kind, keepAudio: state.keepAudio });
+      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio });
       if (kind === 'preview') { reel._preview = res; renderReel(); }
       else { reel._export = res; window.api.reveal(res.out); }
     } catch (e) { log(errMsg(e), true); }
@@ -176,6 +223,14 @@ function renderReel() {
           rerender();
         } } }),
 
+        hasSpeech ? el('button', { className: 'small', textContent: '🎙 본문 자막을 말소리에 맞추기', title: '훅·마무리 자막은 두고, 본문 자막을 받아쓰기 그대로 컷 위치에 맞춰 다시 만들어요', on: { click: async () => {
+          try {
+            reel.captions = await window.api.alignCaptions({ reel: plainReel(), segments: state.transcript.segments });
+            log('본문 자막을 말소리 위치에 맞췄어요.');
+            rerender();
+          } catch (e) { log(errMsg(e), true); }
+        } } }) : null,
+
         el('h3', { textContent: '인스타 캡션' }),
         el('div', { className: 'copybox', textContent: `${reel.instagram_caption}\n\n${reel.hashtags.join(' ')}` }),
         el('button', { className: 'small', textContent: '복사', on: { click: () => navigator.clipboard.writeText(`${reel.instagram_caption}\n\n${reel.hashtags.join(' ')}`).then(() => log('캡션을 복사했어요.')) } }),
@@ -186,7 +241,7 @@ function renderReel() {
         el('div', { className: 'row' }, previewBtn),
         el('label', { className: 'row muted' },
           el('input', { type: 'checkbox', checked: state.keepAudio, style: 'width:auto', on: { change: (e) => (state.keepAudio = e.target.checked) } }),
-          '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
+          hasSpeech ? '원본 소리 유지 (내레이션 있음)' : '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
         previewVideo,
         el('div', { className: 'row' }, exportBtn),
         reel._preview ? el('button', { className: 'ghost small', textContent: '결과 폴더 열기', on: { click: () => window.api.reveal(reel._preview.out) } }) : null
@@ -226,6 +281,13 @@ window.__demo = () => {
       shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
     }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
   };
+  $('transcriptBox').classList.remove('hidden');
+  setTranscript({ segments: [
+    { start: 2.1, end: 5.4, text: '오늘은 쥬시래스팅 틴트 25호 베어그레이프 보여드릴게요.' },
+    { start: 9.4, end: 12.0, text: '손목에 한 번만 그어볼게요.' },
+    { start: 12.9, end: 15.2, text: '문질러도 회색빛이 하나도 안 돌죠?' },
+    { start: 30.8, end: 33.1, text: '여쿨이면 이건 꼭 발라보세요.' },
+  ] });
   renderAll();
 };
 
