@@ -1,0 +1,117 @@
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } = require('electron');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { probe } = require('./core/probe');
+const { extractFrames } = require('./core/frames');
+const { makePlan } = require('./core/planner');
+const { normalizeReel } = require('./core/normalize');
+const { renderReel } = require('./core/render');
+
+// ---- API 키: 운영체제 암호화(safeStorage)로 내 PC에만 저장 ----
+const keyFile = () => path.join(app.getPath('userData'), 'api-key.bin');
+
+function loadKey() {
+  if (process.env.ANTHROPIC_API_KEY) return process.env.ANTHROPIC_API_KEY;
+  try {
+    const buf = fs.readFileSync(keyFile());
+    return safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(buf) : null;
+  } catch {
+    return null;
+  }
+}
+
+ipcMain.handle('key:has', () => Boolean(loadKey()));
+ipcMain.handle('key:set', (_e, key) => {
+  key = String(key || '').trim();
+  if (!key) {
+    fs.rmSync(keyFile(), { force: true });
+    return false;
+  }
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('이 PC에서는 키를 안전하게 저장할 수 없습니다.');
+  fs.writeFileSync(keyFile(), safeStorage.encryptString(key));
+  return true;
+});
+
+// ---- 원본 고르기 ----
+ipcMain.handle('video:pick', async () => {
+  const r = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: '영상', extensions: ['mp4', 'mov', 'm4v', 'mkv', 'avi', 'webm'] }],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const src = r.filePaths[0];
+  return { src, url: pathToFileURL(src).href, name: path.basename(src), ...(await probe(src)) };
+});
+
+// ---- Claude 초벌 편집 계획 ----
+ipcMain.handle('plan:make', async (e, { src, note }) => {
+  const send = (msg) => e.sender.send('progress', msg);
+  const apiKey = loadKey();
+  if (!apiKey) throw new Error('먼저 Claude API 키를 넣어주세요.');
+  const info = await probe(src);
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-frames-'));
+  try {
+    send(`장면 사진 뽑는 중… (원본 ${info.duration.toFixed(1)}초)`);
+    const frames = await extractFrames(src, info.duration, work);
+    send(`Claude가 장면 ${frames.length}장을 보고 편집 계획을 짜는 중… (보통 30초~2분)`);
+    const { plan, usage, model } = await makePlan({ apiKey, frames, duration: info.duration, note });
+    send(`완료: 릴스 ${plan.reels.length}개 (토큰 입력 ${usage.input_tokens} / 출력 ${usage.output_tokens}, ${model})`);
+    return { plan, duration: info.duration };
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+});
+
+// ---- 렌더 ----
+function outPathFor(src, index, kind) {
+  const dir = path.join(path.dirname(src), '편집결과');
+  fs.mkdirSync(dir, { recursive: true });
+  const base = path.basename(src, path.extname(src));
+  return path.join(dir, `${base}_릴스${index + 1}_${kind}.mp4`);
+}
+
+ipcMain.handle('render', async (e, { src, reel, index, kind, keepAudio }) => {
+  const info = await probe(src);
+  const clean = normalizeReel(reel, info.duration);
+  if (!clean.clips.length) throw new Error('컷이 하나도 없습니다.');
+  const burn = kind === 'preview';
+  const out = outPathFor(src, index, burn ? '미리보기' : '캡컷용');
+  e.sender.send('progress', burn ? '미리보기 영상 만드는 중…' : '캡컷용 영상과 자막(SRT) 만드는 중…');
+  await renderReel({ src, reel: clean, outPath: out, burnSubs: burn, keepAudio });
+  fs.writeFileSync(out.replace(/\.mp4$/, '.plan.json'), JSON.stringify(clean, null, 2), 'utf8');
+  e.sender.send('progress', `저장됨: ${out}`);
+  return { out, url: pathToFileURL(out).href + `?v=${Date.now()}`, total: clean.total };
+});
+
+ipcMain.handle('reveal', (_e, p) => shell.showItemInFolder(p));
+ipcMain.handle('open-external', (_e, url) => {
+  if (/^https:\/\/(console|platform)\.(anthropic|claude)\.com\//.test(url)) shell.openExternal(url);
+});
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280,
+    height: 860,
+    title: 'Claude 쇼츠 편집기',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  return win;
+}
+
+app.whenReady().then(() => {
+  const win = createWindow();
+  if (process.env.SHORTS_SCREENSHOT) {
+    win.webContents.once('did-finish-load', async () => {
+      await new Promise((r) => setTimeout(r, 800));
+      if (process.env.SHORTS_DEMO) await win.webContents.executeJavaScript('window.__demo && window.__demo()');
+      await new Promise((r) => setTimeout(r, 800));
+      const img = await win.webContents.capturePage();
+      fs.writeFileSync(process.env.SHORTS_SCREENSHOT, img.toPNG());
+      app.quit();
+    });
+  }
+});
+app.on('window-all-closed', () => app.quit());

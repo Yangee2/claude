@@ -1,0 +1,42 @@
+{
+  "name": "claude-shorts-editor",
+  "version": "0.1.0",
+  "description": "원본 영상을 Claude로 9초 릴스 초벌 편집하는 데스크톱 앱",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "node scripts/smoke.js",
+    "dist": "electron-builder"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  },
+  "productName": "Claude 쇼츠 편집기",
+  "private": true,
+  "build": {
+    "appId": "local.claude.shorts-editor",
+    "files": [
+      "src/**",
+      "fonts/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/ffprobe-static/**",
+      "fonts/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  }
+}

@@ -1,0 +1,232 @@
+const $ = (id) => document.getElementById(id);
+const state = { src: null, plan: null, current: 0, keepAudio: false };
+
+const ROLES = { hook: '훅', show: '보여주기', swatch: '발색', result: '결과', ending: '마무리' };
+const STYLES = { hook: '훅(크게)', body: '본문', ending: '마무리' };
+const r2 = (n) => Math.round(n * 100) / 100;
+
+function log(msg, isErr = false) {
+  const line = document.createElement('div');
+  line.textContent = msg;
+  if (isErr) line.className = 'err';
+  $('log').appendChild(line);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+const errMsg = (e) => String(e && e.message ? e.message : e).replace(/^Error invoking remote method '[^']+': (Error: )?/, '');
+
+function el(tag, props = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'on') for (const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else if (k in n) n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) n.append(c);
+  return n;
+}
+
+// ---------- API 키 ----------
+async function refreshKey() {
+  const has = await window.api.hasKey();
+  $('keyBtn').textContent = has ? 'API 키 ✓' : 'API 키 설정';
+  if (!has) $('keyPanel').classList.remove('hidden');
+  return has;
+}
+$('keyBtn').onclick = () => $('keyPanel').classList.toggle('hidden');
+$('consoleLink').onclick = (e) => { e.preventDefault(); window.api.openExternal('https://platform.claude.com/settings/keys'); };
+$('keySave').onclick = async () => {
+  try {
+    await window.api.setKey($('keyInput').value);
+    $('keyInput').value = '';
+    $('keyPanel').classList.add('hidden');
+    log('API 키를 저장했어요.');
+  } catch (e) { log(errMsg(e), true); }
+  refreshKey();
+};
+$('keyClear').onclick = async () => { await window.api.setKey(''); log('API 키를 지웠어요.'); refreshKey(); };
+
+// ---------- 원본 ----------
+$('pickBtn').onclick = async () => {
+  try {
+    const v = await window.api.pickVideo();
+    if (!v) return;
+    state.src = v;
+    $('srcName').textContent = `${v.name} · ${v.duration.toFixed(1)}초 · ${v.width}×${v.height}${v.hasAudio ? '' : ' · 소리 없음'}`;
+    $('srcVideo').src = v.url;
+    $('srcVideo').classList.remove('hidden');
+    $('planBtn').disabled = false;
+  } catch (e) { log(errMsg(e), true); }
+};
+
+$('planBtn').onclick = async () => {
+  if (!(await refreshKey())) return log('먼저 API 키를 넣어주세요.', true);
+  $('planBtn').disabled = true;
+  try {
+    const { plan } = await window.api.makePlan({ src: state.src.src, note: $('note').value.trim() });
+    if (!plan.reels.length) throw new Error('쓸 만한 장면을 찾지 못했어요. 메모에 제품과 원하는 장면을 적고 다시 시도해보세요.');
+    state.plan = plan;
+    state.current = 0;
+    renderAll();
+  } catch (e) { log(errMsg(e), true); }
+  $('planBtn').disabled = false;
+};
+
+window.api.onProgress((m) => log(m));
+
+// ---------- 편집 화면 ----------
+function seekSource(t) {
+  const v = $('srcVideo');
+  v.currentTime = t;
+  v.play();
+}
+
+function renderAll() {
+  const plan = state.plan;
+  $('summary').classList.remove('hidden');
+  $('summary').replaceChildren(el('h2', { textContent: 'Claude가 본 원본' }), el('div', { textContent: plan.summary }));
+  $('tabs').replaceChildren(
+    ...plan.reels.map((r, i) =>
+      el('button', { className: i === state.current ? 'on' : '', textContent: `릴스 ${i + 1}${r.product_name ? ' · ' + r.product_name.split('\n')[0] : ''}`, on: { click: () => { state.current = i; renderAll(); } } })
+    )
+  );
+  renderReel();
+}
+
+function reelTotal(reel) {
+  return r2(reel.clips.reduce((s, c) => s + Math.max(0, c.end - c.start), 0));
+}
+
+function numInput(obj, key, onChange) {
+  return el('input', { type: 'number', step: '0.1', min: '0', value: obj[key], on: { change: (e) => { obj[key] = r2(parseFloat(e.target.value) || 0); onChange(); } } });
+}
+
+function renderReel() {
+  const reel = state.plan.reels[state.current];
+  const idx = state.current;
+  const total = reelTotal(reel);
+  const rerender = () => renderReel();
+
+  const clipRows = reel.clips.map((c, i) =>
+    el('tr', {},
+      el('td', {}, el('select', { on: { change: (e) => (c.role = e.target.value) } },
+        Object.entries(ROLES).map(([v, t]) => el('option', { value: v, textContent: t, selected: c.role === v })))),
+      el('td', {}, numInput(c, 'start', rerender)),
+      el('td', {}, numInput(c, 'end', rerender)),
+      el('td', { className: 'len', textContent: `${r2(c.end - c.start)}초` }),
+      el('td', {}, el('input', { value: c.note || '', on: { change: (e) => (c.note = e.target.value) } })),
+      el('td', {},
+        el('button', { className: 'small', textContent: '▶', title: '원본에서 보기', on: { click: () => seekSource(c.start) } }),
+        el('button', { className: 'small', textContent: '↑', disabled: i === 0, on: { click: () => { reel.clips.splice(i - 1, 0, reel.clips.splice(i, 1)[0]); rerender(); } } }),
+        el('button', { className: 'small', textContent: '✕', on: { click: () => { reel.clips.splice(i, 1); rerender(); } } })
+      )
+    )
+  );
+
+  const capRows = reel.captions.map((c, i) =>
+    el('tr', {},
+      el('td', {}, numInput(c, 'start', () => {})),
+      el('td', {}, numInput(c, 'end', () => {})),
+      el('td', {}, el('select', { on: { change: (e) => (c.style = e.target.value) } },
+        Object.entries(STYLES).map(([v, t]) => el('option', { value: v, textContent: t, selected: c.style === v })))),
+      el('td', { style: 'width:55%' }, el('textarea', { value: c.text.replace(/\\n/g, '\n'), on: { change: (e) => (c.text = e.target.value) } })),
+      el('td', {}, el('button', { className: 'small', textContent: '✕', on: { click: () => { reel.captions.splice(i, 1); rerender(); } } }))
+    )
+  );
+
+  const previewVideo = el('video', { controls: true, loop: true, className: reel._preview ? '' : 'hidden', src: reel._preview ? reel._preview.url : '' });
+  const doRender = async (kind, btn) => {
+    btn.disabled = true;
+    try {
+      const plain = JSON.parse(JSON.stringify(reel, (k, v) => (k.startsWith('_') ? undefined : v)));
+      const res = await window.api.render({ src: state.src.src, reel: plain, index: idx, kind, keepAudio: state.keepAudio });
+      if (kind === 'preview') { reel._preview = res; renderReel(); }
+      else { reel._export = res; window.api.reveal(res.out); }
+    } catch (e) { log(errMsg(e), true); }
+    btn.disabled = false;
+  };
+  const previewBtn = el('button', { className: 'primary', textContent: '미리보기 만들기' });
+  previewBtn.onclick = () => doRender('preview', previewBtn);
+  const exportBtn = el('button', { textContent: '캡컷용 내보내기 (자막 없는 영상 + SRT)' });
+  exportBtn.onclick = () => doRender('capcut', exportBtn);
+
+  const lenWarn = total < 7 || total > 11 ? el('span', { className: 'warn', textContent: ` · 9초 안팎이 기본이에요` }) : null;
+
+  $('editor').replaceChildren(
+    el('div', { className: 'card reel' },
+      el('div', {},
+        el('div', { className: 'row' }, el('span', { className: 'pill', textContent: `완성 길이 ${total}초` }), lenWarn),
+        el('p', { textContent: `🎯 ${reel.target_and_save_point}` }),
+        el('h3', { textContent: '상단 제품명 (고정 자막)' }),
+        el('textarea', { rows: 2, value: reel.product_name, on: { change: (e) => (reel.product_name = e.target.value) } }),
+
+        el('h3', { textContent: '컷 순서 (원본 기준 초)' }),
+        el('table', {}, el('thead', {}, el('tr', {}, ['역할', '시작', '끝', '길이', '메모', ''].map((t) => el('th', { textContent: t })))), el('tbody', {}, clipRows)),
+        el('button', { className: 'small', textContent: '+ 지금 원본 위치에서 컷 추가', on: { click: () => {
+          const t = r2($('srcVideo').currentTime || 0);
+          reel.clips.push({ start: t, end: r2(t + 2), role: 'show', note: '' });
+          rerender();
+        } } }),
+
+        el('h3', { textContent: '자막 (완성 릴스 기준 초)' }),
+        el('table', {}, el('thead', {}, el('tr', {}, ['시작', '끝', '종류', '내용 (최대 두 줄)', ''].map((t) => el('th', { textContent: t })))), el('tbody', {}, capRows)),
+        el('button', { className: 'small', textContent: '+ 자막 추가', on: { click: () => {
+          const last = reel.captions.at(-1);
+          const s = last ? last.end : 0;
+          reel.captions.push({ start: s, end: r2(s + 2), style: 'body', text: '' });
+          rerender();
+        } } }),
+
+        el('h3', { textContent: '인스타 캡션' }),
+        el('div', { className: 'copybox', textContent: `${reel.instagram_caption}\n\n${reel.hashtags.join(' ')}` }),
+        el('button', { className: 'small', textContent: '복사', on: { click: () => navigator.clipboard.writeText(`${reel.instagram_caption}\n\n${reel.hashtags.join(' ')}`).then(() => log('캡션을 복사했어요.')) } }),
+        reel.shooting_tips.length ? el('h3', { textContent: '다음 촬영 팁' }) : null,
+        reel.shooting_tips.length ? el('ul', { className: 'tips' }, reel.shooting_tips.map((t) => el('li', { textContent: t }))) : null
+      ),
+      el('div', { className: 'preview' },
+        el('div', { className: 'row' }, previewBtn),
+        el('label', { className: 'row muted' },
+          el('input', { type: 'checkbox', checked: state.keepAudio, style: 'width:auto', on: { change: (e) => (state.keepAudio = e.target.checked) } }),
+          '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
+        previewVideo,
+        el('div', { className: 'row' }, exportBtn),
+        reel._preview ? el('button', { className: 'ghost small', textContent: '결과 폴더 열기', on: { click: () => window.api.reveal(reel._preview.out) } }) : null
+      )
+    )
+  );
+}
+
+// 스크린샷용 데모 (API 호출 없음)
+window.__demo = () => {
+  state.src = { src: '/demo.mp4', url: '', name: 'demo.mp4', duration: 42 };
+  $('srcName').textContent = 'IMG_2031.MOV · 42.0초 · 1080×1920';
+  $('planBtn').disabled = false;
+  log('장면 사진 뽑는 중… (원본 42.0초)');
+  log('Claude가 장면 48장을 보고 편집 계획을 짜는 중… (보통 30초~2분)');
+  log('완료: 릴스 2개');
+  state.plan = {
+    summary: '립 틴트 2개를 들고 보여준 뒤 손목에 발색하는 장면. 자연광, 흰 책상.',
+    reels: [{
+      product_name: '쥬시래스팅 틴트\n25 베어그레이프',
+      target_and_save_point: '여쿨인데 MLBB 립이 다 칙칙해 보였던 사람 — 발색 비교용으로 저장',
+      clips: [
+        { start: 31.2, end: 32.8, role: 'hook', note: '입술 발색 클로즈업' },
+        { start: 4.0, end: 6.2, role: 'show', note: '제품 들고 흔들기' },
+        { start: 9.5, end: 11.9, role: 'swatch', note: '손목 한 줄 발색' },
+        { start: 13.0, end: 14.6, role: 'result', note: '손목 문지른 결과' },
+        { start: 31.2, end: 32.4, role: 'ending', note: '첫 컷으로 루프' },
+      ],
+      captions: [
+        { start: 0, end: 1.6, style: 'hook', text: '– 여쿨 필수 –\n칙칙함 0% 포도색' },
+        { start: 1.6, end: 3.8, style: 'body', text: '물기 많은 틴트인데\n한 번에 이 정도' },
+        { start: 3.8, end: 6.2, style: 'body', text: '문질러도\n회색빛 안 돌아요' },
+        { start: 6.2, end: 8.0, style: 'ending', text: '저장해두고\n올영 갈 때 꺼내보기' },
+      ],
+      instagram_caption: '여쿨인데 포도색 립 다 칙칙했던 사람?\n이건 물기 덕분에 회색빛이 안 돌아요.\n손목 발색 → 입술까지 9초 컷.\n👉 저장해두고 올영 갈 때 꺼내보세요',
+      hashtags: ['#여쿨립', '#여름쿨톤', '#틴트추천', '#립발색', '#MLBB'],
+      shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
+    }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
+  };
+  renderAll();
+};
+
+refreshKey();

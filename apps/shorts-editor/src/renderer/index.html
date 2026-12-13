@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' file:; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'" />
+  <title>Claude 쇼츠 편집기</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Claude 쇼츠 편집기</h1>
+    <span class="sub">원본 → 9초 릴스 초벌 편집 (스타일 B)</span>
+    <button id="keyBtn" class="ghost">API 키 설정</button>
+  </header>
+
+  <section id="keyPanel" class="card hidden">
+    <h2>Claude API 키</h2>
+    <p class="muted">키는 이 PC에만 암호화해서 저장됩니다. 키는 <a href="#" id="consoleLink">Claude Console</a> → API Keys 에서 만들 수 있어요.</p>
+    <div class="row">
+      <input id="keyInput" type="password" placeholder="sk-ant-..." autocomplete="off" />
+      <button id="keySave">저장</button>
+      <button id="keyClear" class="ghost">지우기</button>
+    </div>
+  </section>
+
+  <main>
+    <section class="left card">
+      <h2>1. 원본 영상</h2>
+      <div class="row">
+        <button id="pickBtn">원본 영상 고르기</button>
+        <span id="srcName" class="muted">아직 고르지 않았어요</span>
+      </div>
+      <video id="srcVideo" controls class="hidden"></video>
+      <label class="muted" for="note">메모 (선택) — 제품명, 꼭 넣을 말 등</label>
+      <textarea id="note" rows="2" placeholder="예: 롬앤 쥬시래스팅 틴트 25번, 여쿨 타겟"></textarea>
+      <button id="planBtn" class="primary" disabled>Claude로 초벌 편집하기</button>
+      <pre id="log"></pre>
+    </section>
+
+    <section class="right">
+      <div id="summary" class="card hidden"></div>
+      <div id="tabs" class="tabs"></div>
+      <div id="editor"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

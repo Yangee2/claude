@@ -1,0 +1,12 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  hasKey: () => ipcRenderer.invoke('key:has'),
+  setKey: (k) => ipcRenderer.invoke('key:set', k),
+  pickVideo: () => ipcRenderer.invoke('video:pick'),
+  makePlan: (args) => ipcRenderer.invoke('plan:make', args),
+  render: (args) => ipcRenderer.invoke('render', args),
+  reveal: (p) => ipcRenderer.invoke('reveal', p),
+  openExternal: (u) => ipcRenderer.invoke('open-external', u),
+  onProgress: (fn) => ipcRenderer.on('progress', (_e, m) => fn(m)),
+});
