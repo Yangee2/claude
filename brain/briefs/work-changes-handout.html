@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2026년 업무 범위 변화 정리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; color: #1f2328; margin: 0; font-size: 10.5pt; line-height: 1.55; }
+  header { border-bottom: 2px solid #1f2328; padding-bottom: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+  h1 { font-size: 18pt; margin: 0; font-weight: 700; letter-spacing: -0.3px; }
+  .meta { font-size: 9pt; color: #57606a; }
+  .lead { margin: 0 0 14px; color: #424a53; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .kpi { border: 1px solid #d0d7de; border-radius: 6px; padding: 10px 10px 9px; }
+  .kpi .v { font-size: 16pt; font-weight: 700; color: #1f4e8c; line-height: 1.2; }
+  .kpi .l { font-size: 8.8pt; color: #424a53; margin-top: 3px; }
+  h2 { font-size: 11.5pt; margin: 0 0 6px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 9.6pt; }
+  th, td { border-bottom: 1px solid #d0d7de; padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; font-weight: 500; color: #424a53; font-size: 9pt; }
+  td.area { font-weight: 700; width: 19%; }
+  td.before { color: #57606a; width: 22%; }
+  td.after { width: 59%; }
+  .new { display: inline-block; font-size: 8pt; font-weight: 700; color: #1f4e8c; border: 1px solid #1f4e8c; border-radius: 3px; padding: 0 4px; margin-right: 4px; line-height: 1.5; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin: 1px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1px solid #d0d7de; border-radius: 6px; padding: 10px 12px; }
+  footer { margin-top: 14px; font-size: 8.5pt; color: #6e7781; }
+</style>
+</head>
+<body>
+<header>
+  <h1>2026년 업무 범위 변화 정리</h1>
+  <div class="meta">IT 시스템운영 · 2026년 12월 기준</div>
+</header>
+
+<p class="lead">작년 대비 담당 업무와 책임 범위가 아래와 같이 늘었습니다.</p>
+
+<section class="kpis">
+  <div class="kpi"><div class="v">+2시간/일</div><div class="l">모니터링 업무 증가<br>실근무 8시간 중 약 25%</div></div>
+  <div class="kpi"><div class="v">+2대</div><div class="l">추가 담당 서버<br>Tableau · Mcdata</div></div>
+  <div class="kpi"><div class="v">0 → 2,000</div><div class="l">신규 관리 Manager 계정<br>(GAM)</div></div>
+  <div class="kpi"><div class="v">신규</div><div class="l">원청 보안 키 관리<br>(Bitwarden)</div></div>
+</section>
+
+<h2>항목별 변화</h2>
+<table>
+  <thead><tr><th>업무</th><th>작년</th><th>올해</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="area">모니터링</td>
+      <td class="before">기존 모니터링 대상</td>
+      <td class="after"><ul>
+        <li>KT data, 배치파일, Tableau, Mcdata 모니터링 추가</li>
+        <li>하루 약 2시간 증가 (주 약 10시간)</li>
+      </ul></td>
+    </tr>
+    <tr>
+      <td class="area">서버</td>
+      <td class="before">—</td>
+      <td class="after"><ul>
+        <li>Tableau, Mcdata 서버 2대 추가 담당</li>
+        <li>작업 가능 범위가 넓어져 추가 인수인계 예정</li>
+      </ul></td>
+    </tr>
+    <tr>
+      <td class="area">원청 키 관리</td>
+      <td class="before">없음</td>
+      <td class="after"><span class="new">신규</span>Bitwarden 키 관리 담당<ul>
+        <li>전체 데이터 시스템의 키 관리로 확대 예정</li>
+      </ul></td>
+    </tr>
+    <tr>
+      <td class="area">GAM 계정 관리</td>
+      <td class="before">크루 계정만 관리<br>엑셀 파일 방식</td>
+      <td class="after"><span class="new">신규</span>Manager 계정 관리: 0개 → 약 2,000개<ul>
+        <li>새 벌크 업로드 파일 방식으로 전환 담당</li>
+        <li>신규 업무로 이슈가 늘어 서비스 티켓 주 1회 이상 작성·관리</li>
+      </ul></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="two">
+  <div class="box">
+    <h2>인수인계 · 문서화</h2>
+    <ul>
+      <li>인수인계 문서 약 160페이지 작성</li>
+      <li>GAM, Tableau 업무 별도 매뉴얼 작성·전달</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>2027년 1~2월 예정 업무</h2>
+    <ul>
+      <li>원청 Confluence 관리 (예정)</li>
+      <li>원청 GitHub 관리 (예정)</li>
+    </ul>
+  </div>
+</div>
+
+<footer>근무 시간 08:00~17:00 (점심 1시간, 실근무 8시간) 기준</footer>
+</body>
+</html>
