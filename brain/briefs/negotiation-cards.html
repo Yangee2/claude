@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>협상 카드 (나만 보는 메모)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; color: #1f2328; margin: 0; font-size: 9.4pt; line-height: 1.5; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #1f2328; padding-bottom: 6px; margin-bottom: 10px; }
+  h1 { font-size: 16pt; margin: 0; }
+  .private { font-size: 8.5pt; font-weight: 700; color: #a40e26; border: 1.5px solid #a40e26; border-radius: 4px; padding: 1px 7px; }
+  .money { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+  .m { border: 1px solid #d0d7de; border-radius: 6px; padding: 6px 8px; }
+  .m .v { font-size: 13.5pt; font-weight: 700; color: #1f4e8c; }
+  .m .l { font-size: 8.3pt; color: #57606a; }
+  .m.target { border-color: #1f4e8c; background: #f2f6fc; }
+  .m.floor .v { color: #a40e26; }
+  .note { font-size: 8.4pt; color: #57606a; margin: 0 0 10px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { border: 1px solid #d0d7de; border-radius: 6px; padding: 8px 10px; break-inside: avoid; }
+  .card h2 { font-size: 10.5pt; margin: 0 0 4px; display: flex; gap: 6px; align-items: baseline; }
+  .num { display: inline-block; min-width: 18px; text-align: center; font-size: 8.5pt; color: #fff; background: #1f4e8c; border-radius: 3px; padding: 0 4px; }
+  .when { font-size: 8.4pt; font-weight: 500; color: #1f4e8c; margin-bottom: 3px; }
+  .say { background: #f6f8fa; border-left: 3px solid #1f4e8c; padding: 4px 7px; margin: 4px 0; font-size: 8.9pt; }
+  .basis { font-size: 8.3pt; color: #57606a; }
+  ul { margin: 2px 0; padding-left: 15px; }
+  li { margin: 0; }
+  .wide { grid-column: 1 / -1; }
+  .dont { border-color: #a40e26; }
+  .dont h2 { color: #a40e26; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; margin-top: 3px; }
+  td, th { border-bottom: 1px solid #e1e4e8; padding: 2px 4px; text-align: left; }
+  th { color: #57606a; font-weight: 500; }
+</style>
+</head>
+<body>
+<header>
+  <h1>협상 카드 — 꺼낼 때만 쓰기</h1>
+  <span class="private">나만 보는 메모 · 대표님께 보여주지 않기</span>
+</header>
+
+<section class="money">
+  <div class="m"><div class="v">4,400</div><div class="l">처음 부를 금액 (+700, 약 19%)</div></div>
+  <div class="m"><div class="v">4,300</div><div class="l">1차 양보</div></div>
+  <div class="m target"><div class="v">4,200</div><div class="l">목표 · 여기서 한 번 버티기</div></div>
+  <div class="m floor"><div class="v">4,000</div><div class="l">최저선 · 밑이면 그 자리에서 결정 X</div></div>
+</section>
+<p class="note">현재 3,700 · 지난번 회사 첫 제안 +100 → 협상 후 +200 · 양보할수록 내리는 폭을 줄이기 · 금액을 말한 뒤엔 먼저 말하지 않기<br><b>마무리</b>: "오늘 이야기한 내용은 제가 메일로 정리해서 드리겠습니다." → 금액·수당·복지·재조정 약속은 날짜와 함께 메일로 남기기 · 결정이 안 나면 "언제까지 답을 받을 수 있을까요?"</p>
+
+<div class="cards">
+
+  <div class="card">
+    <h2><span class="num">1</span>회사 평균 연봉 4,398만원</h2>
+    <div class="when">꺼낼 때: "4,400은 너무 높다"</div>
+    <div class="say">"사람인 기업정보에도 회사 평균 연봉이 4,400만원 정도로 나와 있습니다. 5년차에 업무 범위도 늘어난 만큼, 평균 수준은 반영되었으면 합니다."</div>
+    <div class="basis">근거: 사람인 기업정보 (사원 23명, 평균 4,398만원, 2024년 대비 -1.06%). 사람인 추정치 → "나와 있다"까지만. 정확하지 않다고 하면 다투지 말고 업무 근거로 돌아가기.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>받지 못한 복지</h2>
+    <div class="when">꺼낼 때: 기본급이 4,200 밑으로 내려갈 때</div>
+    <div class="say">"재택이나 출퇴근 시간 조정, 통신비 지원은 정말 감사하게 생각하고 있습니다. 다만 회사 소개와 채용 공고에 문화생활비, 명절선물/귀향비, 해외워크샵이 복리후생으로 올라가 있는데, 2년 동안 받아본 적이 없어서 이번에 함께 적용해주실 수 있을까요? 해외워크샵이 어렵다면 다른 형태로라도 반영해주시면 좋겠습니다."</div>
+    <ul class="basis">
+      <li>문화생활비, 명절선물/귀향비: 사람인 기업정보 (회사가 직접 입력)</li>
+      <li>해외워크샵: 잡코리아 공고 "해외여행 같은 해외워크샵" → 2년간 0회</li>
+      <li>받고 있는 것: 통신비 100%, 재택, 자율 출퇴근 → 먼저 감사</li>
+      <li>따지는 말투 X, 요청하는 말투 O</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>직무수당 · 원청 업무 수당</h2>
+    <div class="when">꺼낼 때: 4,200에서 버틸 때 / "예산이 없다"</div>
+    <div class="say">"기본급이 어렵다면, 늘어난 원청 업무에 대해 직무수당으로 일부를 받을 수 있을까요?"</div>
+    <div class="basis">근거: 맥도날드 원청 키 관리, Manager 계정 0 → 2,000개 신규 담당. 업무가 늘어서 붙는 수당은 기본급보다 결정하기 쉬움.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>휴가 중 대응 수당 · 백업 담당자</h2>
+    <div class="when">꺼낼 때: 금액이 막힐 때 / "매뉴얼에 있는 내용 아니냐"</div>
+    <div class="say">"그럼 휴가 중 대응 수당이나 백업 담당자를 지정해 주실 수 있을까요?"</div>
+    <table>
+      <tr><th>휴가</th><th>연락</th></tr>
+      <tr><td>11월 리프레쉬 (11/18~11/25, 6일)</td><td>11/19 08:24 · 11/20 11:06 · 11/23 12:35</td></tr>
+      <tr><td>12/17 휴가</td><td>08:20 (업무 시작 20분 만)</td></tr>
+    </table>
+    <div class="basis">"판단을 어떻게 해야 하냐"는 연락에만 초점. 일부는 매뉴얼·회의 내용이었으니 "모든 연락이 나 없이는 안 됐다"고 하지 않기.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>재조정 약속</h2>
+    <div class="when">꺼낼 때: "예정 업무는 시작되면 보자" / 4,200 밑일 때</div>
+    <div class="say">"지금 늘어난 업무는 이번에 반영해주시고, Confluence·GitHub 업무가 시작될 때 한 번 더 검토해주실 수 있을까요?"</div>
+    <div class="basis">약속을 받으면 날짜와 함께 메일로 남기기. Confluence·GitHub는 1~2월 "예정"(미확정).</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">6</span>자동화 반박</h2>
+    <div class="when">꺼낼 때: "자동화하면 일이 줄지 않냐"</div>
+    <div class="say">"자동화할 수 있는 건 주간보고 정도라고 이미 말씀드렸고, 그 부분은 제가 자동화해서 시간을 줄이겠습니다. 나머지는 상황마다 판단이 필요한 일이라 자동화로 대신하기 어렵습니다."</div>
+    <div class="basis">근거: 대표님께 이미 직접 한 말.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">7</span>시장 시세 (말하지 않는 참고)</h2>
+    <ul class="basis">
+      <li>씨큐브 IT 시스템 운영 (4~10년) 6,000 · 한국갤럽 인프라·시스템 보안 (3~10년) 3,500</li>
+      <li>적정 판단: 시장 4,200~4,500 / 이 회사 현실 4,000~4,200</li>
+      <li>보안 엔지니어 경력 + 맥도날드 원청 → 범위 위쪽 근거</li>
+      <li>4,000 밑이면 이직도 현실적인 선택지 → 그래서 버틸 수 있음 (면담에서 이직 언급 X)</li>
+    </ul>
+  </div>
+
+  <div class="card dont">
+    <h2>하지 말 것</h2>
+    <ul>
+      <li>이직·다른 회사 이야기 꺼내기</li>
+      <li>불만·따지는 말투 (휴가 연락, 복지 모두 "사실"과 "요청"으로)</li>
+      <li>4,000 밑을 그 자리에서 받아들이기</li>
+      <li>먼저 침묵을 깨고 스스로 금액 낮추기</li>
+      <li>평균 연봉을 "정확한 사실"처럼 단정하기</li>
+    </ul>
+  </div>
+
+
+</div>
+</body>
+</html>
