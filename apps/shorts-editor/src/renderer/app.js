@@ -1,5 +1,10 @@
 const $ = (id) => document.getElementById(id);
-const state = { src: null, plan: null, current: 0, keepAudio: false, transcript: null };
+const state = {
+  src: null, plan: null, current: 0, keepAudio: false, transcript: null,
+  // 배경음악은 모든 릴스에 같이 쓴다. volume 0~1, start = 곡 안에서 시작할 초
+  bgm: null,
+};
+const bgmAudio = new Audio();
 
 const ROLES = { hook: '훅', show: '보여주기', swatch: '발색', result: '결과', ending: '마무리' };
 const STYLES = { hook: '훅(크게)', body: '본문', ending: '마무리' };
@@ -185,7 +190,8 @@ function renderReel() {
   const doRender = async (kind, btn) => {
     btn.disabled = true;
     try {
-      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio });
+      const bgm = state.bgm ? { path: state.bgm.path, start: state.bgm.start, volume: state.bgm.volume, duck: state.bgm.duck, inCapcut: state.bgm.inCapcut } : null;
+      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio, bgm });
       if (kind === 'preview') { reel._preview = res; renderReel(); }
       else { reel._export = res; window.api.reveal(res.out); }
     } catch (e) { log(errMsg(e), true); }
@@ -242,12 +248,70 @@ function renderReel() {
         el('label', { className: 'row muted' },
           el('input', { type: 'checkbox', checked: state.keepAudio, style: 'width:auto', on: { change: (e) => (state.keepAudio = e.target.checked) } }),
           hasSpeech ? '원본 소리 유지 (내레이션 있음)' : '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
+        bgmPanel(total, rerender),
         previewVideo,
         el('div', { className: 'row' }, exportBtn),
         reel._preview ? el('button', { className: 'ghost small', textContent: '결과 폴더 열기', on: { click: () => window.api.reveal(reel._preview.out) } }) : null
       )
     )
   );
+}
+
+// ---------- 배경음악 ----------
+function bgmPanel(total, rerender) {
+  const b = state.bgm;
+  const box = el('div', { className: 'bgm' }, el('h3', { textContent: '🎵 배경음악' }));
+  if (!b) {
+    box.append(
+      el('button', { textContent: '음악 파일 고르기', on: { click: async () => {
+        try {
+          const m = await window.api.pickBgm();
+          if (!m) return;
+          state.bgm = { ...m, start: 0, volume: 0.25, duck: true, inCapcut: false };
+          log(`배경음악: ${m.name} (${m.duration.toFixed(0)}초)`);
+          rerender();
+        } catch (e) { log(errMsg(e), true); }
+      } } }),
+      el('div', { className: 'muted', textContent: 'mp3·m4a·wav. 저작권 있는 곡은 인스타에서 음소거될 수 있어요.' })
+    );
+    return box;
+  }
+  const stopListen = () => { bgmAudio.pause(); };
+  const volLabel = el('span', { className: 'muted', textContent: `${Math.round(b.volume * 100)}%` });
+  box.append(
+    el('div', { className: 'row between' },
+      el('span', { className: 'bgm-name', textContent: b.name, title: b.path }),
+      el('button', { className: 'small ghost', textContent: '빼기', on: { click: () => { stopListen(); state.bgm = null; rerender(); } } })),
+    el('label', { className: 'row' }, '시작 위치',
+      el('input', { type: 'number', step: '0.5', min: '0', max: String(Math.max(0, b.duration - 1)), value: b.start, style: 'width:80px',
+        on: { change: (e) => { b.start = Math.min(Math.max(0, parseFloat(e.target.value) || 0), Math.max(0, b.duration - 1)); e.target.value = b.start; } } }),
+      el('span', { className: 'muted', textContent: `초 / ${b.duration.toFixed(0)}초` })),
+    el('div', { className: 'row' },
+      el('button', { className: 'small', textContent: `▶ ${total}초 들어보기`, on: { click: () => {
+        bgmAudio.src = b.url;
+        bgmAudio.volume = 0.8; // 구간 고르기용. 실제 음량은 미리보기 영상으로 확인
+        bgmAudio.currentTime = b.start;
+        bgmAudio.play();
+        clearTimeout(bgmAudio._t);
+        bgmAudio._t = setTimeout(stopListen, total * 1000);
+      } } }),
+      el('button', { className: 'small', textContent: '■', on: { click: stopListen } }),
+      el('button', { className: 'small', textContent: '지금 들리는 곳부터', title: '들어보다가 마음에 드는 곳에서 누르면 시작 위치가 돼요', on: { click: () => {
+        if (!bgmAudio.src) return;
+        b.start = Math.round(bgmAudio.currentTime * 2) / 2;
+        rerender();
+      } } })),
+    el('label', { className: 'row' }, '음량',
+      el('input', { type: 'range', min: '0', max: '60', step: '1', value: Math.round(b.volume * 100), on: { input: (e) => { b.volume = Number(e.target.value) / 100; volLabel.textContent = `${e.target.value}%`; } } }),
+      volLabel),
+    el('label', { className: 'row muted' },
+      el('input', { type: 'checkbox', checked: b.duck, style: 'width:auto', on: { change: (e) => (b.duck = e.target.checked) } }),
+      '말할 때 음악 자동으로 줄이기'),
+    el('label', { className: 'row muted' },
+      el('input', { type: 'checkbox', checked: b.inCapcut, style: 'width:auto', on: { change: (e) => (b.inCapcut = e.target.checked) } }),
+      '캡컷용에도 음악 넣기')
+  );
+  return box;
 }
 
 // 스크린샷용 데모 (API 호출 없음)
@@ -281,6 +345,7 @@ window.__demo = () => {
       shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
     }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
   };
+  state.bgm = { path: '/demo/song.mp3', url: '', name: '여름 플레이리스트 - 산뜻한 기타.mp3', duration: 154, start: 12, volume: 0.25, duck: true, inCapcut: false };
   $('transcriptBox').classList.remove('hidden');
   setTranscript({ segments: [
     { start: 2.1, end: 5.4, text: '오늘은 쥬시래스팅 틴트 25호 베어그레이프 보여드릴게요.' },

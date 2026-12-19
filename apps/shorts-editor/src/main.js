@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { probe } = require('./core/probe');
+const { probe, probeAudio } = require('./core/probe');
 const { extractFrames } = require('./core/frames');
 const { makePlan } = require('./core/planner');
 const { normalizeReel } = require('./core/normalize');
@@ -103,6 +103,18 @@ ipcMain.handle('asr:save-srt', async (_e, { src, segments }) => {
   return out;
 });
 
+// ---- 배경음악 ----
+ipcMain.handle('bgm:pick', async () => {
+  const r = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: '음악', extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg'] }],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const p = r.filePaths[0];
+  const { duration } = await probeAudio(p);
+  return { path: p, url: pathToFileURL(p).href, name: path.basename(p), duration };
+});
+
 // ---- 렌더 ----
 function outPathFor(src, index, kind) {
   const dir = path.join(path.dirname(src), '편집결과');
@@ -111,15 +123,17 @@ function outPathFor(src, index, kind) {
   return path.join(dir, `${base}_릴스${index + 1}_${kind}.mp4`);
 }
 
-ipcMain.handle('render', async (e, { src, reel, index, kind, keepAudio }) => {
+ipcMain.handle('render', async (e, { src, reel, index, kind, keepAudio, bgm }) => {
   const info = await probe(src);
   const clean = normalizeReel(reel, info.duration);
   if (!clean.clips.length) throw new Error('컷이 하나도 없습니다.');
   const burn = kind === 'preview';
   const out = outPathFor(src, index, burn ? '미리보기' : '캡컷용');
   e.sender.send('progress', burn ? '미리보기 영상 만드는 중…' : '캡컷용 영상과 자막(SRT) 만드는 중…');
-  await renderReel({ src, reel: clean, outPath: out, burnSubs: burn, keepAudio });
-  fs.writeFileSync(out.replace(/\.mp4$/, '.plan.json'), JSON.stringify(clean, null, 2), 'utf8');
+  const music = bgm && bgm.path && (burn || bgm.inCapcut) ? bgm : null;
+  if (music && !fs.existsSync(music.path)) throw new Error(`음악 파일을 찾을 수 없습니다: ${music.path}`);
+  await renderReel({ src, reel: clean, outPath: out, burnSubs: burn, keepAudio, bgm: music });
+  fs.writeFileSync(out.replace(/\.mp4$/, '.plan.json'), JSON.stringify({ ...clean, bgm: music }, null, 2), 'utf8');
   e.sender.send('progress', `저장됨: ${out}`);
   return { out, url: pathToFileURL(out).href + `?v=${Date.now()}`, total: clean.total };
 });

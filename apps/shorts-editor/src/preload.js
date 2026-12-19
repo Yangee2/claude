@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   transcribe: (args) => ipcRenderer.invoke('asr:run', args),
   saveTranscriptSrt: (args) => ipcRenderer.invoke('asr:save-srt', args),
   alignCaptions: (args) => ipcRenderer.invoke('captions:align', args),
+  pickBgm: () => ipcRenderer.invoke('bgm:pick'),
   render: (args) => ipcRenderer.invoke('render', args),
   reveal: (p) => ipcRenderer.invoke('reveal', p),
   openExternal: (u) => ipcRenderer.invoke('open-external', u),

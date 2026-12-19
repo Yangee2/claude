@@ -8,7 +8,8 @@ const { buildAss, buildSrt } = require('./subtitles');
 
 // 컷을 이어 붙여 1080×1920 세로 영상으로 만든다.
 // burnSubs=true: 자막을 영상에 입힌 미리보기. false: 자막 없는 영상 + SRT (캡컷 마무리용)
-async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true }) {
+// bgm: { path, start(곡 안에서 시작할 초), volume(0~1), duck(말할 때 음악 줄이기) } 또는 null
+async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true, bgm = null }) {
   const info = await probe(src);
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-'));
   try {
@@ -20,7 +21,7 @@ async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = tru
         `[0:v]trim=start=${c.start}:end=${c.end},setpts=PTS-STARTPTS,` +
           `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30[v${i}]`
       );
-      if (useAudio) parts.push(`[0:a]atrim=start=${c.start}:end=${c.end},asetpts=PTS-STARTPTS,aresample=48000[a${i}]`);
+      if (useAudio) parts.push(`[0:a]atrim=start=${c.start}:end=${c.end},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
     });
     const ins = reel.clips.map((_, i) => (useAudio ? `[v${i}][a${i}]` : `[v${i}]`)).join('');
     parts.push(`${ins}concat=n=${n}:v=1:a=${useAudio ? 1 : 0}${useAudio ? '[vc][ac]' : '[vc]'}`);
@@ -36,10 +37,39 @@ async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = tru
       parts.push(`[vc]null[vout]`);
     }
 
+    const total = reel.clips.reduce((sum, c) => sum + (c.end - c.start), 0);
     const args = ['-y', '-i', path.resolve(src)];
-    if (!useAudio) args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
-    args.push('-filter_complex', parts.join(';'), '-map', '[vout]');
-    args.push('-map', useAudio ? '[ac]' : '1:a', '-shortest');
+    let nextInput = 1;
+
+    // 배경음악: 곡이 짧으면 반복, 앞 0.3초 페이드인, 끝 0.6초 페이드아웃(루프가 튀지 않게)
+    if (bgm && bgm.path) {
+      const vol = Math.min(1, Math.max(0, Number(bgm.volume ?? 0.25)));
+      args.push('-stream_loop', '-1', '-ss', String(Math.max(0, Number(bgm.start) || 0)), '-i', path.resolve(bgm.path));
+      const idx = nextInput++;
+      const fadeOut = Math.max(0, total - 0.6).toFixed(2);
+      parts.push(
+        `[${idx}:a]atrim=0:${total.toFixed(3)},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,` +
+          `volume=${vol.toFixed(3)},afade=t=in:d=0.3,afade=t=out:st=${fadeOut}:d=0.6[bg]`
+      );
+      if (useAudio && bgm.duck !== false) {
+        // 말소리가 나올 때 음악을 자동으로 약 10dB 줄인다 (사이드체인 압축)
+        parts.push(`[ac]asplit=2[voice][key]`);
+        parts.push(`[bg][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=400[bgd]`);
+        parts.push(`[voice][bgd]amix=inputs=2:duration=first:normalize=0[aout]`);
+      } else if (useAudio) {
+        parts.push(`[ac][bg]amix=inputs=2:duration=first:normalize=0[aout]`);
+      } else {
+        parts.push(`[bg]anull[aout]`);
+      }
+    } else if (useAudio) {
+      parts.push(`[ac]anull[aout]`);
+    } else {
+      args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
+      parts.push(`[${nextInput++}:a]atrim=0:${total.toFixed(3)}[aout]`);
+    }
+
+    args.push('-filter_complex', parts.join(';'), '-map', '[vout]', '-map', '[aout]');
+    args.push('-t', total.toFixed(3));
     args.push(
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', path.resolve(outPath)

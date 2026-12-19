@@ -48,3 +48,8 @@ label.row { flex-wrap: nowrap; margin: 8px 0; }
 #transcript .seg { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f3eef0; cursor: pointer; }
 #transcript .seg:hover { background: #faf5f7; }
 #transcript .t { color: #a23e62; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bgm { border: 1px solid #ece4e7; border-radius: 8px; padding: 10px; margin: 8px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.bgm h3 { margin: 0; }
+.bgm label.row { margin: 0; gap: 8px; }
+.bgm input[type=range] { flex: 1; padding: 0; }
+.bgm-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
