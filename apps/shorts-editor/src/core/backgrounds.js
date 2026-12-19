@@ -1,4 +1,4 @@
-// 릴스 배경 무늬. backgrounds/ 폴더의 1920×1080 이미지를 세로(1080×1920)에 꽉 차게 잘라 쓴다.
+// 릴스 배경 무늬. backgrounds/ 는 1080×1920 세로 배경 (scripts/make_backgrounds.py 가 backgrounds-src/ 원본을 확대 없이 이어 붙여 만든다).
 const fs = require('fs');
 const path = require('path');
 const { backgroundsDir } = require('./bin');
