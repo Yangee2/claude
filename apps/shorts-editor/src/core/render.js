@@ -5,11 +5,13 @@ const { run } = require('./run');
 const { ffmpegPath, fontsDir } = require('./bin');
 const { probe } = require('./probe');
 const { buildAss, buildSrt } = require('./subtitles');
+const { sfxPath } = require('./sfx');
 
 // 컷을 이어 붙여 1080×1920 세로 영상으로 만든다.
 // burnSubs=true: 자막을 영상에 입힌 미리보기. false: 자막 없는 영상 + SRT (캡컷 마무리용)
 // bgm: { path, start(곡 안에서 시작할 초), volume(0~1), duck(말할 때 음악 줄이기) } 또는 null
-async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true, bgm = null }) {
+// sfx: true면 reel.sfx [{ at(릴스 기준 초), sound(기본 key 또는 파일 경로), volume(0~1) }] 를 섞는다
+async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true, bgm = null, sfx = true }) {
   const info = await probe(src);
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-'));
   try {
@@ -55,17 +57,38 @@ async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = tru
         // 말소리가 나올 때 음악을 자동으로 약 10dB 줄인다 (사이드체인 압축)
         parts.push(`[ac]asplit=2[voice][key]`);
         parts.push(`[bg][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=400[bgd]`);
-        parts.push(`[voice][bgd]amix=inputs=2:duration=first:normalize=0[aout]`);
+        parts.push(`[voice][bgd]amix=inputs=2:duration=first:normalize=0[amain]`);
       } else if (useAudio) {
-        parts.push(`[ac][bg]amix=inputs=2:duration=first:normalize=0[aout]`);
+        parts.push(`[ac][bg]amix=inputs=2:duration=first:normalize=0[amain]`);
       } else {
-        parts.push(`[bg]anull[aout]`);
+        parts.push(`[bg]anull[amain]`);
       }
     } else if (useAudio) {
-      parts.push(`[ac]anull[aout]`);
+      parts.push(`[ac]anull[amain]`);
     } else {
       args.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
-      parts.push(`[${nextInput++}:a]atrim=0:${total.toFixed(3)}[aout]`);
+      parts.push(`[${nextInput++}:a]atrim=0:${total.toFixed(3)}[amain]`);
+    }
+
+    // 효과음: 지정한 시각에 겹쳐 넣는다 (음악처럼 말소리에 눌리지 않음)
+    const effects = (sfx ? reel.sfx || [] : [])
+      .map((e) => ({ ...e, file: sfxPath(e.sound), at: Number(e.at) || 0 }))
+      .filter((e) => e.file && e.at >= 0 && e.at < total - 0.05);
+    if (effects.length) {
+      const labels = effects.map((e, i) => {
+        args.push('-i', path.resolve(e.file));
+        const idx = nextInput++;
+        const ms = Math.round(e.at * 1000);
+        const vol = Math.min(1.5, Math.max(0, Number(e.volume ?? 0.6)));
+        parts.push(
+          `[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${(total - e.at).toFixed(3)},` +
+            `volume=${vol.toFixed(3)},adelay=${ms}|${ms}[fx${i}]`
+        );
+        return `[fx${i}]`;
+      });
+      parts.push(`[amain]${labels.join('')}amix=inputs=${labels.length + 1}:duration=first:normalize=0,alimiter=limit=0.95:level=0[aout]`);
+    } else {
+      parts.push(`[amain]anull[aout]`);
     }
 
     args.push('-filter_complex', parts.join(';'), '-map', '[vout]', '-map', '[aout]');

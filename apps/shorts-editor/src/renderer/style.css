@@ -53,3 +53,7 @@ label.row { flex-wrap: nowrap; margin: 8px 0; }
 .bgm label.row { margin: 0; gap: 8px; }
 .bgm input[type=range] { flex: 1; padding: 0; }
 .bgm-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+.sfx-row { gap: 4px; flex-wrap: nowrap; }
+.sfx-row select { width: auto; flex: 1; min-width: 0; }
+.sfx-row input[type=range] { padding: 0; min-width: 0; }
+.sfx-item { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 1px dashed #ece4e7; }

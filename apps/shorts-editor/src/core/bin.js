@@ -9,4 +9,5 @@ module.exports = {
   ffmpegPath: unpack(ffmpegStatic),
   ffprobePath: unpack(ffprobeStatic.path),
   fontsDir: unpack(path.join(__dirname, '..', '..', 'fonts')),
+  soundsDir: unpack(path.join(__dirname, '..', '..', 'sounds')),
 };

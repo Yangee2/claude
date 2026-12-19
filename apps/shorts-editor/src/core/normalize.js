@@ -23,8 +23,15 @@ function normalizeReel(reel, duration) {
     if (captions[i].end > captions[i + 1].start) captions[i].end = captions[i + 1].start;
   }
 
+  const SOUNDS = ['pop', 'ding', 'sparkle', 'bell', 'whoosh', 'click'];
+  const sfx = (reel.sfx || [])
+    .map((e) => ({ at: r2(Math.max(0, Number(e.at) || 0)), sound: e.sound, volume: e.volume ?? 0.6, reason: e.reason || '' }))
+    .filter((e) => e.at < total - 0.05 && (SOUNDS.includes(e.sound) || /^([a-zA-Z]:[\\/]|\/)/.test(String(e.sound))))
+    .sort((a, b) => a.at - b.at);
+
   return {
     product_name: reel.product_name || '',
+    sfx,
     target_and_save_point: reel.target_and_save_point || '',
     instagram_caption: reel.instagram_caption || '',
     hashtags: reel.hashtags || [],

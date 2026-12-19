@@ -3,8 +3,13 @@ const state = {
   src: null, plan: null, current: 0, keepAudio: false, transcript: null,
   // 배경음악은 모든 릴스에 같이 쓴다. volume 0~1, start = 곡 안에서 시작할 초
   bgm: null,
+  audioInCapcut: false, // 캡컷용에도 음악·효과음 넣기
+  sfxLib: [], // 기본 효과음 [{key,label,url}]
+  customSfx: [], // 내 효과음 파일 [{path,name,url}]
 };
 const bgmAudio = new Audio();
+const sfxAudio = new Audio();
+window.api.sfxList().then((l) => (state.sfxLib = l));
 
 const ROLES = { hook: '훅', show: '보여주기', swatch: '발색', result: '결과', ending: '마무리' };
 const STYLES = { hook: '훅(크게)', body: '본문', ending: '마무리' };
@@ -169,6 +174,12 @@ function renderReel() {
       el('td', {}, el('input', { value: c.note || '', on: { change: (e) => (c.note = e.target.value) } })),
       el('td', {},
         el('button', { className: 'small', textContent: '▶', title: '원본에서 보기', on: { click: () => seekSource(c.start) } }),
+        el('button', { className: 'small', textContent: '🔔', title: '이 컷이 시작할 때 효과음 넣기', on: { click: () => {
+          const at = r2(reel.clips.slice(0, i).reduce((s2, x) => s2 + (x.end - x.start), 0));
+          (reel.sfx = reel.sfx || []).push({ at, sound: 'ding', volume: 0.6, reason: '' });
+          reel.sfx.sort((a, b) => a.at - b.at);
+          rerender();
+        } } }),
         el('button', { className: 'small', textContent: '↑', disabled: i === 0, on: { click: () => { reel.clips.splice(i - 1, 0, reel.clips.splice(i, 1)[0]); rerender(); } } }),
         el('button', { className: 'small', textContent: '✕', on: { click: () => { reel.clips.splice(i, 1); rerender(); } } })
       )
@@ -190,8 +201,8 @@ function renderReel() {
   const doRender = async (kind, btn) => {
     btn.disabled = true;
     try {
-      const bgm = state.bgm ? { path: state.bgm.path, start: state.bgm.start, volume: state.bgm.volume, duck: state.bgm.duck, inCapcut: state.bgm.inCapcut } : null;
-      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio, bgm });
+      const bgm = state.bgm ? { path: state.bgm.path, start: state.bgm.start, volume: state.bgm.volume, duck: state.bgm.duck } : null;
+      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio, bgm, audioInCapcut: state.audioInCapcut });
       if (kind === 'preview') { reel._preview = res; renderReel(); }
       else { reel._export = res; window.api.reveal(res.out); }
     } catch (e) { log(errMsg(e), true); }
@@ -249,6 +260,10 @@ function renderReel() {
           el('input', { type: 'checkbox', checked: state.keepAudio, style: 'width:auto', on: { change: (e) => (state.keepAudio = e.target.checked) } }),
           hasSpeech ? '원본 소리 유지 (내레이션 있음)' : '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
         bgmPanel(total, rerender),
+        sfxPanel(reel, total, rerender),
+        el('label', { className: 'row muted' },
+          el('input', { type: 'checkbox', checked: state.audioInCapcut, style: 'width:auto', on: { change: (e) => (state.audioInCapcut = e.target.checked) } }),
+          '캡컷용에도 음악·효과음 넣기'),
         previewVideo,
         el('div', { className: 'row' }, exportBtn),
         reel._preview ? el('button', { className: 'ghost small', textContent: '결과 폴더 열기', on: { click: () => window.api.reveal(reel._preview.out) } }) : null
@@ -267,7 +282,7 @@ function bgmPanel(total, rerender) {
         try {
           const m = await window.api.pickBgm();
           if (!m) return;
-          state.bgm = { ...m, start: 0, volume: 0.25, duck: true, inCapcut: false };
+          state.bgm = { ...m, start: 0, volume: 0.25, duck: true };
           log(`배경음악: ${m.name} (${m.duration.toFixed(0)}초)`);
           rerender();
         } catch (e) { log(errMsg(e), true); }
@@ -306,11 +321,71 @@ function bgmPanel(total, rerender) {
       volLabel),
     el('label', { className: 'row muted' },
       el('input', { type: 'checkbox', checked: b.duck, style: 'width:auto', on: { change: (e) => (b.duck = e.target.checked) } }),
-      '말할 때 음악 자동으로 줄이기'),
-    el('label', { className: 'row muted' },
-      el('input', { type: 'checkbox', checked: b.inCapcut, style: 'width:auto', on: { change: (e) => (b.inCapcut = e.target.checked) } }),
-      '캡컷용에도 음악 넣기')
+      '말할 때 음악 자동으로 줄이기')
   );
+  return box;
+}
+
+// ---------- 효과음 ----------
+function sfxUrl(sound) {
+  const lib = state.sfxLib.find((x) => x.key === sound);
+  if (lib) return lib.url;
+  const mine = state.customSfx.find((x) => x.path === sound);
+  return mine ? mine.url : null;
+}
+
+function playSfx(sound, volume) {
+  const url = sfxUrl(sound);
+  if (!url) return;
+  sfxAudio.src = url;
+  sfxAudio.volume = Math.min(1, volume);
+  sfxAudio.play();
+}
+
+function sfxPanel(reel, total, rerender) {
+  reel.sfx = reel.sfx || [];
+  const box = el('div', { className: 'bgm' }, el('h3', { textContent: '🔔 효과음' }));
+  const options = (cur) => [
+    ...state.sfxLib.map((x) => el('option', { value: x.key, textContent: x.label, selected: cur === x.key })),
+    ...state.customSfx.map((x) => el('option', { value: x.path, textContent: `내 파일: ${x.name}`, selected: cur === x.path })),
+    // 계획에 내 파일 경로가 있는데 목록에 없을 때
+    ...(cur && !sfxUrl(cur) && !state.sfxLib.some((x) => x.key === cur) ? [el('option', { value: cur, textContent: cur.split(/[\\/]/).pop(), selected: true })] : []),
+    el('option', { value: '__file', textContent: '내 파일 고르기…' }),
+  ];
+
+  reel.sfx.forEach((fx, i) => {
+    box.append(
+      el('div', { className: 'sfx-item', title: fx.reason || '' },
+        el('div', { className: 'row sfx-row' },
+        el('input', { type: 'number', step: '0.1', min: '0', max: String(total), value: fx.at, style: 'width:64px',
+          on: { change: (e) => { fx.at = r2(Math.min(Math.max(0, parseFloat(e.target.value) || 0), total)); reel.sfx.sort((a, b) => a.at - b.at); rerender(); } } }),
+        el('span', { className: 'muted', textContent: '초' }),
+        el('select', { on: { change: async (e) => {
+          if (e.target.value !== '__file') { fx.sound = e.target.value; playSfx(fx.sound, fx.volume); return; }
+          try {
+            const f = await window.api.pickSfx();
+            if (f) {
+              if (!state.customSfx.some((x) => x.path === f.path)) state.customSfx.push(f);
+              fx.sound = f.path;
+            }
+          } catch (err) { log(errMsg(err), true); }
+          rerender();
+        } } }, options(fx.sound))),
+        el('div', { className: 'row sfx-row' },
+          el('span', { className: 'muted', textContent: '음량' }),
+        el('input', { type: 'range', min: '0', max: '120', value: Math.round((fx.volume ?? 0.6) * 100), title: '음량', style: 'flex:1',
+          on: { change: (e) => { fx.volume = Number(e.target.value) / 100; playSfx(fx.sound, fx.volume); } } }),
+        el('button', { className: 'small', textContent: '▶', title: '들어보기', on: { click: () => playSfx(fx.sound, fx.volume ?? 0.6) } }),
+        el('button', { className: 'small', textContent: '✕', on: { click: () => { reel.sfx.splice(i, 1); rerender(); } } }))
+      )
+    );
+  });
+  if (!reel.sfx.length) box.append(el('div', { className: 'muted', textContent: '없음. 컷 목록의 🔔 로 컷 시작에 바로 넣을 수 있어요.' }));
+  box.append(el('button', { className: 'small', textContent: '+ 효과음 추가', on: { click: () => {
+    const last = reel.sfx.at(-1);
+    reel.sfx.push({ at: last ? Math.min(total, r2(last.at + 1)) : 0, sound: 'pop', volume: 0.6, reason: '' });
+    rerender();
+  } } }));
   return box;
 }
 
@@ -342,10 +417,11 @@ window.__demo = () => {
       ],
       instagram_caption: '여쿨인데 포도색 립 다 칙칙했던 사람?\n이건 물기 덕분에 회색빛이 안 돌아요.\n손목 발색 → 입술까지 9초 컷.\n👉 저장해두고 올영 갈 때 꺼내보세요',
       hashtags: ['#여쿨립', '#여름쿨톤', '#틴트추천', '#립발색', '#MLBB'],
+      sfx: [{ at: 0, sound: 'sparkle', volume: 0.6, reason: '훅 첫 화면' }, { at: 5.8, sound: 'ding', volume: 0.6, reason: '발색 결과가 처음 보이는 컷' }],
       shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
     }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
   };
-  state.bgm = { path: '/demo/song.mp3', url: '', name: '여름 플레이리스트 - 산뜻한 기타.mp3', duration: 154, start: 12, volume: 0.25, duck: true, inCapcut: false };
+  state.bgm = { path: '/demo/song.mp3', url: '', name: '여름 플레이리스트 - 산뜻한 기타.mp3', duration: 154, start: 12, volume: 0.25, duck: true };
   $('transcriptBox').classList.remove('hidden');
   setTranscript({ segments: [
     { start: 2.1, end: 5.4, text: '오늘은 쥬시래스팅 틴트 25호 베어그레이프 보여드릴게요.' },

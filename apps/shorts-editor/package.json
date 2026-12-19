@@ -7,7 +7,8 @@
     "start": "electron .",
     "smoke": "node scripts/smoke.js",
     "dist": "electron-builder",
-    "asr-test": "node scripts/asr-test.js"
+    "asr-test": "node scripts/asr-test.js",
+    "make-sfx": "node scripts/make-sfx.js"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -27,6 +28,7 @@
     "files": [
       "src/**",
       "fonts/**",
+      "sounds/**",
       "package.json"
     ],
     "asarUnpack": [
@@ -34,7 +36,8 @@
       "node_modules/ffprobe-static/**",
       "node_modules/onnxruntime-node/**",
       "node_modules/onnxruntime-common/**",
-      "fonts/**"
+      "fonts/**",
+      "sounds/**"
     ],
     "win": {
       "target": "nsis"

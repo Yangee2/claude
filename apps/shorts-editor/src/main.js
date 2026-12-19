@@ -11,6 +11,7 @@ const { renderReel } = require('./core/render');
 const { transcribe, MODELS } = require('./core/transcribe');
 const { alignCaptions } = require('./core/align');
 const { buildTranscriptSrt } = require('./core/subtitles');
+const { SFX, sfxPath } = require('./core/sfx');
 
 // ---- API 키: 운영체제 암호화(safeStorage)로 내 PC에만 저장 ----
 const keyFile = () => path.join(app.getPath('userData'), 'api-key.bin');
@@ -115,6 +116,22 @@ ipcMain.handle('bgm:pick', async () => {
   return { path: p, url: pathToFileURL(p).href, name: path.basename(p), duration };
 });
 
+// ---- 효과음 ----
+ipcMain.handle('sfx:list', () =>
+  Object.entries(SFX).map(([key, label]) => ({ key, label, url: pathToFileURL(sfxPath(key)).href }))
+);
+ipcMain.handle('sfx:pick', async () => {
+  const r = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: '효과음', extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg'] }],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const p = r.filePaths[0];
+  const { duration } = await probeAudio(p);
+  if (duration > 10) throw new Error('효과음은 10초 이하 파일만 넣을 수 있어요. 긴 음악은 배경음악으로 넣어주세요.');
+  return { path: p, url: pathToFileURL(p).href, name: path.basename(p, path.extname(p)) };
+});
+
 // ---- 렌더 ----
 function outPathFor(src, index, kind) {
   const dir = path.join(path.dirname(src), '편집결과');
@@ -123,16 +140,19 @@ function outPathFor(src, index, kind) {
   return path.join(dir, `${base}_릴스${index + 1}_${kind}.mp4`);
 }
 
-ipcMain.handle('render', async (e, { src, reel, index, kind, keepAudio, bgm }) => {
+ipcMain.handle('render', async (e, { src, reel, index, kind, keepAudio, bgm, audioInCapcut }) => {
   const info = await probe(src);
   const clean = normalizeReel(reel, info.duration);
   if (!clean.clips.length) throw new Error('컷이 하나도 없습니다.');
   const burn = kind === 'preview';
   const out = outPathFor(src, index, burn ? '미리보기' : '캡컷용');
   e.sender.send('progress', burn ? '미리보기 영상 만드는 중…' : '캡컷용 영상과 자막(SRT) 만드는 중…');
-  const music = bgm && bgm.path && (burn || bgm.inCapcut) ? bgm : null;
+  // 캡컷용은 기본으로 음악·효과음 없이 (캡컷에서 넣음). 켜면 같이 넣는다
+  const withExtras = burn || Boolean(audioInCapcut);
+  const music = bgm && bgm.path && withExtras ? bgm : null;
   if (music && !fs.existsSync(music.path)) throw new Error(`음악 파일을 찾을 수 없습니다: ${music.path}`);
-  await renderReel({ src, reel: clean, outPath: out, burnSubs: burn, keepAudio, bgm: music });
+  for (const fx of clean.sfx) if (!sfxPath(fx.sound)) e.sender.send('progress', `효과음 파일을 찾을 수 없어 뺐어요: ${fx.sound}`);
+  await renderReel({ src, reel: clean, outPath: out, burnSubs: burn, keepAudio, bgm: music, sfx: withExtras });
   fs.writeFileSync(out.replace(/\.mp4$/, '.plan.json'), JSON.stringify({ ...clean, bgm: music }, null, 2), 'utf8');
   e.sender.send('progress', `저장됨: ${out}`);
   return { out, url: pathToFileURL(out).href + `?v=${Date.now()}`, total: clean.total };
@@ -146,7 +166,7 @@ ipcMain.handle('open-external', (_e, url) => {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
-    height: 860,
+    height: Number(process.env.SHORTS_WIN_H) || 860,
     title: 'Claude 쇼츠 편집기',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
