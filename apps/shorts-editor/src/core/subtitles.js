@@ -20,6 +20,52 @@ function srtTime(t) {
   return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms % 1000, 3)}`;
 }
 
+// ---- 자막 등장 효과 ----
+// 기본은 'none' (brain/skills/shorts-edit 규칙 4: 자막 등장 애니메이션 없음). 사람이 고를 때만 켠다.
+const ANIMS = {
+  none: '없음',
+  fade: '스르륵 (페이드)',
+  pop: '톡 (커지며 등장)',
+  slide: '올라오기',
+  typing: '한 글자씩',
+};
+
+// 한 글자씩: 글자마다 투명 → 보이게. 색·크기 태그는 그대로 둔다
+function typingText(segments, durMs) {
+  const chars = segments.reduce((n, sg) => n + [...sg.text].filter((ch) => ch.trim()).length, 0) || 1;
+  const step = Math.min(70, Math.max(25, Math.floor(Math.min(700, durMs * 0.45) / chars)));
+  let k = 0;
+  return segments
+    .map((sg) => {
+      let out = sg.tags ? `{${sg.tags}}` : '';
+      for (const ch of sg.text) {
+        if (ch === '\n') { out += '\\N'; continue; }
+        if (!ch.trim()) { out += ch; continue; }
+        const t = k++ * step;
+        out += `{\\alpha&HFF&\\t(${t},${t + 1},\\alpha&H00&)}${ch.replace(/[{}]/g, '')}`;
+      }
+      return out;
+    })
+    .join('');
+}
+
+// segments: [{ tags, text }] (text의 줄바꿈은 \n), x·y: 자막 중심 위치
+function animated(anim, segments, x, y, durMs) {
+  const plain = () => segments.map((sg) => (sg.tags ? `{${sg.tags}}` : '') + assText(sg.text)).join('');
+  switch (anim) {
+    case 'fade':
+      return `{\\an5\\pos(${x},${y})\\fad(180,80)\\blur3}${plain()}`;
+    case 'pop':
+      return `{\\an5\\pos(${x},${y})\\fad(60,0)\\fscx70\\fscy70\\t(0,130,\\fscx108\\fscy108)\\t(130,220,\\fscx100\\fscy100)\\blur3}${plain()}`;
+    case 'slide':
+      return `{\\an5\\move(${x},${y + 45},${x},${y},0,220)\\fad(150,0)\\blur3}${plain()}`;
+    case 'typing':
+      return `{\\an5\\pos(${x},${y})\\blur3}${typingText(segments, durMs)}`;
+    default:
+      return `{\\an5\\pos(${x},${y})\\blur3}${plain()}`;
+  }
+}
+
 const assText = (t) => String(t).replace(/[{}]/g, '').replace(/\r?\n|\\n/g, '\\N');
 
 function buildAss(reel) {
@@ -52,16 +98,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     }
   }
 
+  // 자막마다 c.anim 이 있으면 그걸, 없으면 릴스 기본값(훅 / 본문·마무리)을 쓴다
+  const defaults = { hook: 'none', body: 'none', ...(reel.caption_anim || {}) };
   for (const c of reel.captions) {
-    if (c.style === 'hook') {
+    const isHook = c.style === 'hook';
+    const anim = ANIMS[c.anim] ? c.anim : (isHook ? defaults.hook : defaults.body);
+    const durMs = Math.round((c.end - c.start) * 1000);
+    let segments;
+    if (isHook) {
       const parts = String(c.text).split(/\r?\n|\\n/);
-      const text = parts.length > 1
-        ? `{\\fs70\\c${PINK}}${assText(parts[0])}\\N{\\fs120\\c&H00FFFFFF&}${assText(parts.slice(1).join(' '))}`
-        : assText(c.text);
-      lines.push(`Dialogue: 1,${assTime(c.start)},${assTime(c.end)},Hook,,0,0,0,,{\\an5\\pos(540,900)}${soft}${text}`);
+      segments = parts.length > 1
+        ? [{ tags: `\\fs70\\c${PINK}`, text: parts[0] + '\n' }, { tags: '\\fs120\\c&H00FFFFFF&', text: parts.slice(1).join(' ') }]
+        : [{ tags: '', text: String(c.text) }];
     } else {
-      lines.push(`Dialogue: 1,${assTime(c.start)},${assTime(c.end)},Body,,0,0,0,,{\\an5\\pos(540,520)}${soft}${assText(c.text)}`);
+      segments = [{ tags: '', text: String(c.text).replace(/\\n/g, '\n') }];
     }
+    const [style, y] = isHook ? ['Hook', 900] : ['Body', 520];
+    lines.push(`Dialogue: 1,${assTime(c.start)},${assTime(c.end)},${style},,0,0,0,,${animated(anim, segments, 540, y, durMs)}`);
   }
   return head + lines.join('\n') + '\n';
 }
@@ -78,4 +131,4 @@ function buildTranscriptSrt(segments) {
   return segments.map((s, i) => `${i + 1}\n${srtTime(s.start)} --> ${srtTime(s.end)}\n${s.text}\n`).join('\n');
 }
 
-module.exports = { buildAss, buildSrt, buildTranscriptSrt };
+module.exports = { buildAss, buildSrt, buildTranscriptSrt, ANIMS };

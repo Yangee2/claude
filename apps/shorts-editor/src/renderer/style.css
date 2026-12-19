@@ -31,7 +31,7 @@ pre#log .err { color: #c0392b; }
 table { border-collapse: collapse; width: 100%; }
 th { text-align: left; font-weight: 600; color: #8a7f83; font-size: 12px; padding: 4px; }
 td { padding: 3px 4px; vertical-align: top; }
-td input[type=number] { width: 70px; }
+td input[type=number] { width: 60px; }
 td.len { color: #8a7f83; font-size: 12px; padding-top: 9px; white-space: nowrap; }
 td textarea { min-height: 52px; resize: vertical; }
 .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #fbe7ee; color: #a23e62; }
@@ -57,3 +57,5 @@ label.row { flex-wrap: nowrap; margin: 8px 0; }
 .sfx-row select { width: auto; flex: 1; min-width: 0; }
 .sfx-row input[type=range] { padding: 0; min-width: 0; }
 .sfx-item { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 1px dashed #ece4e7; }
+.anim-row { margin-bottom: 8px; gap: 6px; }
+td select.anim-sel { min-width: 74px; }

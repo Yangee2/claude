@@ -32,6 +32,7 @@ function normalizeReel(reel, duration) {
   return {
     product_name: reel.product_name || '',
     sfx,
+    caption_anim: { hook: 'none', body: 'none', ...(reel.caption_anim || {}) },
     target_and_save_point: reel.target_and_save_point || '',
     instagram_caption: reel.instagram_caption || '',
     hashtags: reel.hashtags || [],

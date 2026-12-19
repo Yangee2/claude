@@ -10,7 +10,7 @@ const { normalizeReel } = require('./core/normalize');
 const { renderReel } = require('./core/render');
 const { transcribe, MODELS } = require('./core/transcribe');
 const { alignCaptions } = require('./core/align');
-const { buildTranscriptSrt } = require('./core/subtitles');
+const { buildTranscriptSrt, ANIMS } = require('./core/subtitles');
 const { SFX, sfxPath } = require('./core/sfx');
 
 // ---- API 키: 운영체제 암호화(safeStorage)로 내 PC에만 저장 ----
@@ -115,6 +115,8 @@ ipcMain.handle('bgm:pick', async () => {
   const { duration } = await probeAudio(p);
   return { path: p, url: pathToFileURL(p).href, name: path.basename(p), duration };
 });
+
+ipcMain.handle('anim:list', () => ANIMS);
 
 // ---- 효과음 ----
 ipcMain.handle('sfx:list', () =>

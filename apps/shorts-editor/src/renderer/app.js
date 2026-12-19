@@ -10,6 +10,8 @@ const state = {
 const bgmAudio = new Audio();
 const sfxAudio = new Audio();
 window.api.sfxList().then((l) => (state.sfxLib = l));
+state.anims = { none: '없음' };
+window.api.animList().then((a) => (state.anims = a));
 
 const ROLES = { hook: '훅', show: '보여주기', swatch: '발색', result: '결과', ending: '마무리' };
 const STYLES = { hook: '훅(크게)', body: '본문', ending: '마무리' };
@@ -192,7 +194,10 @@ function renderReel() {
       el('td', {}, numInput(c, 'end', () => {})),
       el('td', {}, el('select', { on: { change: (e) => (c.style = e.target.value) } },
         Object.entries(STYLES).map(([v, t]) => el('option', { value: v, textContent: t, selected: c.style === v })))),
-      el('td', { style: 'width:55%' }, el('textarea', { value: c.text.replace(/\\n/g, '\n'), on: { change: (e) => (c.text = e.target.value) } })),
+      el('td', {}, el('select', { className: 'anim-sel', title: '이 자막만 다른 등장 효과', on: { change: (e) => { if (e.target.value) c.anim = e.target.value; else delete c.anim; } } },
+        el('option', { value: '', textContent: '기본', selected: !c.anim }),
+        Object.entries(state.anims).map(([v, t]) => el('option', { value: v, textContent: t.split(' (')[0], selected: c.anim === v })))),
+      el('td', { style: 'width:50%' }, el('textarea', { value: c.text.replace(/\\n/g, '\n'), on: { change: (e) => (c.text = e.target.value) } })),
       el('td', {}, el('button', { className: 'small', textContent: '✕', on: { click: () => { reel.captions.splice(i, 1); rerender(); } } }))
     )
   );
@@ -232,7 +237,8 @@ function renderReel() {
         } } }),
 
         el('h3', { textContent: '자막 (완성 릴스 기준 초)' }),
-        el('table', {}, el('thead', {}, el('tr', {}, ['시작', '끝', '종류', '내용 (최대 두 줄)', ''].map((t) => el('th', { textContent: t })))), el('tbody', {}, capRows)),
+        animDefaults(reel),
+        el('table', {}, el('thead', {}, el('tr', {}, ['시작', '끝', '종류', '효과', '내용 (최대 두 줄)', ''].map((t) => el('th', { textContent: t })))), el('tbody', {}, capRows)),
         el('button', { className: 'small', textContent: '+ 자막 추가', on: { click: () => {
           const last = reel.captions.at(-1);
           const s = last ? last.end : 0;
@@ -326,6 +332,17 @@ function bgmPanel(total, rerender) {
   return box;
 }
 
+// ---------- 자막 등장 효과 ----------
+function animDefaults(reel) {
+  reel.caption_anim = { hook: 'none', body: 'none', ...(reel.caption_anim || {}) };
+  const sel = (key) => el('select', { style: 'width:auto', on: { change: (e) => (reel.caption_anim[key] = e.target.value) } },
+    Object.entries(state.anims).map(([v, t]) => el('option', { value: v, textContent: t, selected: reel.caption_anim[key] === v })));
+  return el('div', { className: 'row anim-row' },
+    el('span', { className: 'muted', textContent: '등장 효과 — 훅' }), sel('hook'),
+    el('span', { className: 'muted', textContent: '본문·마무리' }), sel('body'),
+    el('span', { className: 'muted', title: 'brain/skills/shorts-edit 규칙 4', textContent: '(편집 가이드 기본: 없음)' }));
+}
+
 // ---------- 효과음 ----------
 function sfxUrl(sound) {
   const lib = state.sfxLib.find((x) => x.key === sound);
@@ -417,6 +434,7 @@ window.__demo = () => {
       ],
       instagram_caption: '여쿨인데 포도색 립 다 칙칙했던 사람?\n이건 물기 덕분에 회색빛이 안 돌아요.\n손목 발색 → 입술까지 9초 컷.\n👉 저장해두고 올영 갈 때 꺼내보세요',
       hashtags: ['#여쿨립', '#여름쿨톤', '#틴트추천', '#립발색', '#MLBB'],
+      caption_anim: { hook: 'pop', body: 'none' },
       sfx: [{ at: 0, sound: 'sparkle', volume: 0.6, reason: '훅 첫 화면' }, { at: 5.8, sound: 'ding', volume: 0.6, reason: '발색 결과가 처음 보이는 컷' }],
       shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
     }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
