@@ -6,10 +6,13 @@ const state = {
   audioInCapcut: false, // 캡컷용에도 음악·효과음 넣기
   sfxLib: [], // 기본 효과음 [{key,label,url}]
   customSfx: [], // 내 효과음 파일 [{path,name,url}]
+  // 배경 무늬도 모든 릴스에 같이 쓴다. bg = {key,label,url} 또는 null(꽉 채우기)
+  bg: null, layout: 'fit', bgLib: [], customBg: [], layouts: {},
 };
 const bgmAudio = new Audio();
 const sfxAudio = new Audio();
 window.api.sfxList().then((l) => (state.sfxLib = l));
+window.api.bgList().then((r) => { state.bgLib = r.backgrounds; state.layouts = r.layouts; });
 state.anims = { none: '없음' };
 window.api.animList().then((a) => (state.anims = a));
 
@@ -207,7 +210,8 @@ function renderReel() {
     btn.disabled = true;
     try {
       const bgm = state.bgm ? { path: state.bgm.path, start: state.bgm.start, volume: state.bgm.volume, duck: state.bgm.duck } : null;
-      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio, bgm, audioInCapcut: state.audioInCapcut });
+      const res = await window.api.render({ src: state.src.src, reel: plainReel(), index: idx, kind, keepAudio: state.keepAudio, bgm, audioInCapcut: state.audioInCapcut,
+        background: state.bg ? state.bg.key : null, layout: state.bg ? state.layout : 'fill' });
       if (kind === 'preview') { reel._preview = res; renderReel(); }
       else { reel._export = res; window.api.reveal(res.out); }
     } catch (e) { log(errMsg(e), true); }
@@ -265,6 +269,7 @@ function renderReel() {
         el('label', { className: 'row muted' },
           el('input', { type: 'checkbox', checked: state.keepAudio, style: 'width:auto', on: { change: (e) => (state.keepAudio = e.target.checked) } }),
           hasSpeech ? '원본 소리 유지 (내레이션 있음)' : '원본 소리 유지 (끄면 무음 — 음악은 캡컷에서)'),
+        bgPanel(rerender),
         bgmPanel(total, rerender),
         sfxPanel(reel, total, rerender),
         el('label', { className: 'row muted' },
@@ -276,6 +281,49 @@ function renderReel() {
       )
     )
   );
+}
+
+// ---------- 배경 무늬 ----------
+function bgPanel(rerender) {
+  const cur = state.bg;
+  const choose = (b) => {
+    if (b && !state.bg) {
+      // 처음 고를 때: 가로 원본은 폭 맞추기, 세로 원본은 액자로 해야 배경이 보인다
+      const s = state.src;
+      state.layout = s && s.height > s.width ? 'frame' : 'fit';
+    }
+    state.bg = b;
+    rerender();
+  };
+  const tile = (b) => el('button', {
+    className: 'bg-tile' + ((cur ? cur.key : null) === (b ? b.key : null) ? ' on' : ''),
+    title: b ? b.label : '배경 없음 (영상으로 꽉 채우기)',
+    style: b ? `background-image:url("${b.url}")` : '',
+    textContent: b ? '' : '없음',
+    on: { click: () => choose(b) },
+  });
+  const box = el('div', { className: 'bgm' },
+    el('h3', { textContent: '🖼 배경' + (cur ? ` · ${cur.label}` : '') }),
+    el('div', { className: 'bg-grid' },
+      tile(null),
+      state.bgLib.map(tile),
+      state.customBg.map(tile),
+      el('button', { className: 'bg-tile add', title: '내 이미지 파일로 배경 넣기', textContent: '+', on: { click: async () => {
+        try {
+          const b = await window.api.pickBg();
+          if (!b) return;
+          if (!state.customBg.some((x) => x.key === b.key)) state.customBg.push(b);
+          choose(b);
+        } catch (e) { log(errMsg(e), true); }
+      } } })));
+  if (cur) {
+    box.append(el('label', { className: 'row' }, el('span', { style: 'white-space:nowrap', textContent: '영상 배치' }),
+      el('select', { on: { change: (e) => { state.layout = e.target.value; rerender(); } } },
+        Object.entries(state.layouts).filter(([k]) => k !== 'fill')
+          .map(([k, t]) => el('option', { value: k, textContent: t, selected: state.layout === k })))));
+    box.append(el('div', { className: 'muted', textContent: '배경은 캡컷용에도 같이 들어가요.' }));
+  }
+  return box;
 }
 
 // ---------- 배경음악 ----------
@@ -439,6 +487,7 @@ window.__demo = () => {
       shooting_tips: ['손목 발색은 창가 쪽 자연광에서 30cm 거리로', '제품 라벨이 화면 정면을 보게 1초 멈추기'],
     }, { product_name: '', target_and_save_point: '', clips: [{ start: 20, end: 22, role: 'show', note: '' }], captions: [], instagram_caption: '', hashtags: [], shooting_tips: [] }],
   };
+  state.bg = state.bgLib.find((b) => b.key === 'burgundy-heart') || null; state.layout = 'fit';
   state.bgm = { path: '/demo/song.mp3', url: '', name: '여름 플레이리스트 - 산뜻한 기타.mp3', duration: 154, start: 12, volume: 0.25, duck: true };
   $('transcriptBox').classList.remove('hidden');
   setTranscript({ segments: [

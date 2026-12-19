@@ -59,3 +59,8 @@ label.row { flex-wrap: nowrap; margin: 8px 0; }
 .sfx-item { display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; border-bottom: 1px dashed #ece4e7; }
 .anim-row { margin-bottom: 8px; gap: 6px; }
 td select.anim-sel { min-width: 74px; }
+.bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 5px; }
+.bg-tile { aspect-ratio: 9 / 16; padding: 0; border: 2px solid #ece4e7; border-radius: 5px; background: #faf7f8 center / cover; font-size: 11px; color: #8a7f83; cursor: pointer; }
+.bg-tile.on { border-color: #c2547a; box-shadow: 0 0 0 2px #f3d5df; }
+.bg-tile.add { font-size: 18px; }
+.bg-tile:hover { background-color: #f3edf0; background-position: center; background-size: cover; }

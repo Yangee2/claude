@@ -10,4 +10,5 @@ module.exports = {
   ffprobePath: unpack(ffprobeStatic.path),
   fontsDir: unpack(path.join(__dirname, '..', '..', 'fonts')),
   soundsDir: unpack(path.join(__dirname, '..', '..', 'sounds')),
+  backgroundsDir: unpack(path.join(__dirname, '..', '..', 'backgrounds')),
 };

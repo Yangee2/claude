@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
   animList: () => ipcRenderer.invoke('anim:list'),
   sfxList: () => ipcRenderer.invoke('sfx:list'),
   pickSfx: () => ipcRenderer.invoke('sfx:pick'),
+  bgList: () => ipcRenderer.invoke('bg:list'),
+  pickBg: () => ipcRenderer.invoke('bg:pick'),
   render: (args) => ipcRenderer.invoke('render', args),
   reveal: (p) => ipcRenderer.invoke('reveal', p),
   openExternal: (u) => ipcRenderer.invoke('open-external', u),

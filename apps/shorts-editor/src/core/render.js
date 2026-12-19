@@ -6,27 +6,32 @@ const { ffmpegPath, fontsDir } = require('./bin');
 const { probe } = require('./probe');
 const { buildAss, buildSrt } = require('./subtitles');
 const { sfxPath } = require('./sfx');
+const { bgPath } = require('./backgrounds');
 
 // 컷을 이어 붙여 1080×1920 세로 영상으로 만든다.
 // burnSubs=true: 자막을 영상에 입힌 미리보기. false: 자막 없는 영상 + SRT (캡컷 마무리용)
 // bgm: { path, start(곡 안에서 시작할 초), volume(0~1), duck(말할 때 음악 줄이기) } 또는 null
+// background: 기본 배경 key 또는 이미지 경로, layout: fill | fit | frame (fill이면 배경이 가려진다)
 // sfx: true면 reel.sfx [{ at(릴스 기준 초), sound(기본 key 또는 파일 경로), volume(0~1) }] 를 섞는다
-async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true, bgm = null, sfx = true }) {
+async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = true, bgm = null, sfx = true, background = null, layout = 'fill' }) {
   const info = await probe(src);
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shorts-'));
   try {
     const n = reel.clips.length;
     const useAudio = keepAudio && info.hasAudio;
     const parts = [];
+    const bgFile = layout !== 'fill' ? bgPath(background) : null;
+    // 배경이 없으면 꽉 채우기. fit = 가로 1080에 맞춤, frame = 테두리 여백이 보이게 줄임
+    const fitBox = !bgFile ? null : layout === 'frame' ? '920:1600' : '1080:1920';
+    const scale = fitBox
+      ? `scale=${fitBox}:force_original_aspect_ratio=decrease:force_divisible_by=2`
+      : `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920`;
     reel.clips.forEach((c, i) => {
-      parts.push(
-        `[0:v]trim=start=${c.start}:end=${c.end},setpts=PTS-STARTPTS,` +
-          `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30[v${i}]`
-      );
+      parts.push(`[0:v]trim=start=${c.start}:end=${c.end},setpts=PTS-STARTPTS,${scale},setsar=1,fps=30[v${i}]`);
       if (useAudio) parts.push(`[0:a]atrim=start=${c.start}:end=${c.end},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo[a${i}]`);
     });
     const ins = reel.clips.map((_, i) => (useAudio ? `[v${i}][a${i}]` : `[v${i}]`)).join('');
-    parts.push(`${ins}concat=n=${n}:v=1:a=${useAudio ? 1 : 0}${useAudio ? '[vc][ac]' : '[vc]'}`);
+    parts.push(`${ins}concat=n=${n}:v=1:a=${useAudio ? 1 : 0}${useAudio ? (bgFile ? '[vm][ac]' : '[vc][ac]') : bgFile ? '[vm]' : '[vc]'}`);
 
     if (burnSubs) {
       fs.writeFileSync(path.join(work, 'subs.ass'), buildAss(reel), 'utf8');
@@ -42,6 +47,14 @@ async function renderReel({ src, reel, outPath, burnSubs = true, keepAudio = tru
     const total = reel.clips.reduce((sum, c) => sum + (c.end - c.start), 0);
     const args = ['-y', '-i', path.resolve(src)];
     let nextInput = 1;
+
+    // 배경: 가로 무늬 이미지를 세로 화면 높이에 맞춰 가운데를 잘라 깔고, 그 위에 영상을 가운데 얹는다
+    if (bgFile) {
+      args.push('-loop', '1', '-framerate', '30', '-t', total.toFixed(3), '-i', path.resolve(bgFile));
+      const idx = nextInput++;
+      parts.push(`[${idx}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p[bgv]`);
+      parts.push(`[bgv][vm]overlay=x=(W-w)/2:y=(H-h)/2:shortest=1:eof_action=endall[vc]`);
+    }
 
     // 배경음악: 곡이 짧으면 반복, 앞 0.3초 페이드인, 끝 0.6초 페이드아웃(루프가 튀지 않게)
     if (bgm && bgm.path) {

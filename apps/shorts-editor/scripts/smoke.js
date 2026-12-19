@@ -53,6 +53,13 @@ const { renderReel } = require('../src/core/render');
       const o = await probe(path.join(dir, `${c.name}_${f}.mp4`));
       console.log(` ${f}:`, o.width + 'x' + o.height, o.duration.toFixed(2) + 's', 'audio', o.hasAudio);
     }
+    // 배경 무늬 + 배치 (가로 원본은 폭 맞추기, 세로 원본은 액자)
+    const layout = c.name.startsWith('landscape') ? 'fit' : 'frame';
+    const bgOut = path.join(dir, `${c.name}_bg.mp4`);
+    await renderReel({ src, reel, outPath: bgOut, burnSubs: true, background: c.name.startsWith('landscape') ? 'burgundy-heart' : 'cream-gingham', layout });
+    const ob = await probe(bgOut);
+    console.log(` bg(${layout}):`, ob.width + 'x' + ob.height, ob.duration.toFixed(2) + 's', 'audio', ob.hasAudio);
+    await run(ffmpegPath, ['-y', '-ss', '3', '-i', bgOut, '-frames:v', '1', path.join(dir, `${c.name}_bg_t3.png`)]);
     await run(ffmpegPath, ['-y', '-ss', '5', '-i', path.join(dir, `${c.name}_draft.mp4`), '-frames:v', '1', path.join(dir, `${c.name}_t5.png`)]);
     await run(ffmpegPath, ['-y', '-ss', '0.7', '-i', path.join(dir, `${c.name}_draft.mp4`), '-frames:v', '1', path.join(dir, `${c.name}_t0.png`)]);
   }

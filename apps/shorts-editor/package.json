@@ -29,6 +29,7 @@
       "src/**",
       "fonts/**",
       "sounds/**",
+      "backgrounds/**",
       "package.json"
     ],
     "asarUnpack": [
@@ -37,7 +38,8 @@
       "node_modules/onnxruntime-node/**",
       "node_modules/onnxruntime-common/**",
       "fonts/**",
-      "sounds/**"
+      "sounds/**",
+      "backgrounds/**"
     ],
     "win": {
       "target": "nsis"
