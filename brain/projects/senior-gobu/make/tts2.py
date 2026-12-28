@@ -8,7 +8,7 @@ from story import B
 SR=24000;TG=200.;torch.set_num_threads(4)
 nz=lambda s:"".join(re.findall("[가-힣0-9]",s))
 D={"0":"영","1":"일","2":"이","3":"삼","4":"사","5":"오","6":"육","7":"칠","8":"팔","9":"구"}
-L=[(f"{b[0]}_{i}",re.sub(r"삐[삐비빅,. ]*","",x.rstrip("/")).strip().replace("공일일사","공, 일, 일, 사")) for b in B for i,x in enumerate(b[2])]
+L=[(f"{b[0]}_{i}",re.sub(r"삐[삐비빅,. ]*빅\.?","",x.rstrip("/")).strip().replace("공일일사","공, 일, 일, 사")) for b in B for i,x in enumerate(b[2])]
 L=[l for l in L if nz(l[1])]
 C=[];c=[]
 for l in L:

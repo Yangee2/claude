@@ -2,7 +2,7 @@
 import librosa,numpy as np,soundfile as sf,subprocess as S,sys
 from spk import f0
 from story import B
-n=[f"{b[0]}_{i}" for b in B for i,x in enumerate(b[2]) if not x.startswith("삐")]
+n=[f"{b[0]}_{i}" for b in B for i,x in enumerate(b[2]) if not x.startswith("삐,")]
 A={k:librosa.load(f"wav2/{k}.wav",sr=24000)[0] for k in n};H={k:f0(a) for k,a in A.items()};md=np.median(list(H.values()))
 for k in n:
     d=12*np.log2(H[k]/md)
