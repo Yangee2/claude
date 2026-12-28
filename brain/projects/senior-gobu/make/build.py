@@ -37,7 +37,7 @@ A=[];subs=[];cuts=[];t=0.1 if SH else 0.6;A.append(np.zeros(int(t*SR)))
 for id_,_,ls in B:
     st=0 if not cuts else t
     for i,x in enumerate(ls):
-        key=x.rstrip("/") if SH else f"{id_}_{i}"; a=load(f"wav/{key}.wav"); d=len(a)/SR; L=split(TX[key],12 if SH else 17)
+        key=x.rstrip("/") if SH else f"{id_}_{i}"; a=load(f"wav2/{key}.wav"); d=len(a)/SR; L=split(TX[key],12 if SH else 17)
         w=[len(re.findall("[가-힣]",l))+1.5*len(re.findall("[,.?!]",l)) for l in L]; u=t
         for l,q in zip(L,w): v=u+d*q/sum(w); subs.append((u,v,l)); u=v
         g=((.5 if SH else 1.0) if x.endswith("/") else (.25 if SH else .45))/SPEED
