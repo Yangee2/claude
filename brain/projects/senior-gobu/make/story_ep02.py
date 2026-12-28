@@ -78,7 +78,7 @@ B=[
 ("l2","Top-down flat view of a large open sketchbook page, completely blank white paper filling almost the whole frame, on a wooden table, a small yellow flower at the corner",
  ["스케치북 마지막 장에는, 두 이름이 나란히 적혀 있습니다./"]),
 ("m1","Two empty chairs side by side at a sunny window with a pot of yellow flowers between them, calm, nobody",
- ["여러분은 누구 엄마 말고, 이름으로 불려본 게 언제이신가요?","여러분의 이름을 불러주는 사람이 있으신지, 댓글로 이야기 들려주세요.","다음 주에는, 시아버지 이야기를 들고 오겠습니다./"]),
+ ["여러분은 누구 엄마 말고, 이름으로 불려본 게 언제이신가요?","여러분의 이름을 불러주는 사람이 있으신지, 댓글로 이야기 들려주세요.","다음 주에도, 새로운 이야기를 들고 오겠습니다./"]),
 ]
 V=[("va",f"Close-up of {K}, stunned, holding a smartphone at her ear, dim kitchen"),
 ("vb",f"{Y}, standing shyly in the yard of an old Korean country house, holding a cloth bundle"),
