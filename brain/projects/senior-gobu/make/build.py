@@ -1,29 +1,33 @@
+SPEED=1.25  # 2026-12-28 사용자 요청: 목소리 1.25배속
 import soundfile as sf,numpy as np,librosa,subprocess as S,os,re,json
 import sys
 from story import B
 SH=len(sys.argv)>1;O="out/short" if SH else "out/ep"
-if SH: B=[("va","",["a1_0","a2_1/"]),("vc","",["c1_1","c1_2/"]),("vf","",["e4_1","f1_1/"]),("vg","",["g1_0"]),("vh","",["h1_0","h1_1"])]
+if SH: from story import SHORT as B
 from story import B as FULL
 TX={f"{b[0]}_{i}":x.rstrip("/") for b in FULL for i,x in enumerate(b[2])}
 SR=48000;FPS=30
+RB=" rubberband " in S.run(["ffmpeg","-hide_banner","-filters"],capture_output=True,text=True).stdout
 os.makedirs("out",exist_ok=True)
 def load(f):
-    a,_=librosa.load(f,sr=SR); a,_=librosa.effects.trim(a,top_db=38)
+    r=S.run(["ffmpeg","-v","error","-i",f,"-af",f"aresample={SR},rubberband=tempo={SPEED}:formant=preserved" if RB else f"aresample={SR},atempo={SPEED}","-ac","1","-f","f32le","-"],capture_output=True,check=True).stdout; a=np.frombuffer(r,np.float32).copy(); a,_=librosa.effects.trim(a,top_db=38)
     r=np.sqrt(np.mean(a**2)); a=a*(0.08/r); f=int(.01*SR); a[:f]*=np.linspace(0,1,f); a[-f:]*=np.linspace(1,0,f); return a
 def split(x,n=17):
-    # 자막 한 줄: 문장 → 쉼표 → 띄어쓰기 순으로 나눈다
+    # 문장을 n자 이하로 나누되, 쉼표 뒤를 우선하고 꾸미는 말 뒤에서는 끊지 않는다
+    BAD=set("잘 안 못 한 두 세 네 다섯 더 제 내 그 이 저 온 딱 꼭 늘 좀 다 또 첫 할 말도 누가 어디다 수도 이런 우리 어머님 시어머니가".split())
     out=[]
     for s in re.findall(r"[^.?!]+[.?!]*",x):
-        s=s.strip()
-        if not s: continue
-        w=s.split(); k=max(1,-(-len(s)//n)); 
-        while True:
-            tgt=len(s)/k; L=[];c=""
-            for q in w:
-                if c and (len(c)+1+len(q)>n or (len(c)>=tgt*0.75 and c[-1]==",") or len(c)+len(q)/2>tgt+1): L.append(c);c=q
-                else: c=(c+" "+q).strip()
-            L.append(c); break
-        out+=L
+        w=s.split()
+        if not w: continue
+        best=[(0,[])]+[(1e9,[])]*len(w)
+        for j in range(1,len(w)+1):
+            for i in range(j):
+                l=" ".join(w[i:j])
+                if len(l)>n and j-i>1: continue
+                c=best[i][0]+20+(max(0,8-len(l))**2)
+                if j<len(w): c+=-12 if w[j-1][-1]=="," else (25 if w[j-1] in BAD else 0)
+                if c<best[j][0]: best[j]=(c,best[i][1]+[l])
+        out+=best[-1][1]
     m=[]
     for l in out:
         if m and len(m[-1])+1+len(l)<=n and (len(l)<6 or len(m[-1])<6): m[-1]+=" "+l
@@ -36,7 +40,7 @@ for id_,_,ls in B:
         key=x.rstrip("/") if SH else f"{id_}_{i}"; a=load(f"wav/{key}.wav"); d=len(a)/SR; L=split(TX[key],12 if SH else 17)
         w=[len(re.findall("[가-힣]",l))+1.5*len(re.findall("[,.?!]",l)) for l in L]; u=t
         for l,q in zip(L,w): v=u+d*q/sum(w); subs.append((u,v,l)); u=v
-        g=(.5 if SH else 1.0) if x.endswith("/") else (.25 if SH else .45)
+        g=((.5 if SH else 1.0) if x.endswith("/") else (.25 if SH else .45))/SPEED
         A+= [a,np.zeros(int(g*SR))]; t+=d+g
     cuts.append((id_,st,t))
 END=t+(2 if SH else 4); cuts[-1]=(cuts[-1][0],cuts[-1][1],END); A.append(np.zeros(int(4.5*SR)))

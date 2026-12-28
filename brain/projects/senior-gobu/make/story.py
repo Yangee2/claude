@@ -83,3 +83,4 @@ if __name__=="__main__": print(len(B),sum(len(b[2]) for b in B))
 V=[("va",[b for b in B if b[0]=="a1"][0][1]),("vc",f"{S}, sitting on concrete stairs in an apartment stairwell, right hand holding one phone at her right ear, left hand on her knee, worried face"),
 ("vf",f"{J}, on the right, facing {S}, on the left, both puzzled, apartment hallway"),("vg",f"{J}, taking a small worn brown notebook out of her work bag, apartment hallway"),
 ("vh","A closed gray apartment front door with a digital door lock in a dim hallway, warm light leaking from the gap under the door, suspenseful, nobody")]
+SHORT=[("va","",["a1_0","a2_1/"]),("vc","",["c1_1","c1_2/"]),("vf","",["e4_1","f1_1/"]),("vg","",["g1_0"]),("vh","",["h1_0","h1_1"])]
