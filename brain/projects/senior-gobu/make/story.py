@@ -84,3 +84,7 @@ V=[("va",[b for b in B if b[0]=="a1"][0][1]),("vc",f"{S}, sitting on concrete st
 ("vf",f"{J}, on the right, facing {S}, on the left, both puzzled, apartment hallway"),("vg",f"{J}, taking a small worn brown notebook out of her work bag, apartment hallway"),
 ("vh","A closed gray apartment front door with a digital door lock in a dim hallway, warm light leaking from the gap under the door, suspenseful, nobody")]
 SHORT=[("va","",["a1_0","a2_1/"]),("vc","",["c1_1","c1_2/"]),("vf","",["e4_1","f1_1/"]),("vg","",["g1_0"]),("vh","",["h1_0","h1_1"])]
+
+# 배역별 목소리: 적지 않은 줄은 NARR(이야기하는 사람, 시어머니 순자)
+NARR="gm"
+ROLE={k:"dl" for k in("d2_1","e3_1","f1_1","f2_0","g1_1","g4_0","g4_1","j1_1","k1_1")}

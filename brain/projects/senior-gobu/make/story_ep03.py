@@ -1,4 +1,4 @@
-K="64-year-old Korean woman with wavy gray-brown hair tied back, mustard yellow cardigan, a tape measure around her neck"
+K="36-year-old Korean woman with black hair tied back in a low ponytail, mustard yellow cardigan, a tape measure around her neck"
 Y="Korean woman aged 33 with chin-length black hair, plain black mourning dress, a small white ribbon hairpin, 1990s"
 YC="Korean woman aged 33 with chin-length black hair, long dark gray coat, 1990s"
 HU="slightly chubby Korean man aged 36 with side-parted black hair, beige sweater, 1990s"
@@ -13,7 +13,7 @@ B=[
 ("a2",f"Close-up portrait of {Y}, frozen in disbelief, living room",
  ["아버지 사십구재를 지낸, 바로 다음 날이었습니다.","시어머니가 과일을 깎으면서, 그 말을 하셨어요./"]),
 ("b1",f"{K}, sitting at a sewing machine in a small cozy alteration shop, calm smile, looking at the viewer",
- ["저는 올해 예순넷, 정희라고 합니다.","이건 제가 서른셋이던 해의 이야기예요."]),
+ ["저는 올해 서른여섯, 정희라고 합니다.","이건 삼 년 전, 제가 서른셋이던 해의 이야기예요."]),
 ("b2",f"{DA}, standing in front of the plain unmarked side of an old blue cargo truck at dawn, holding a paper coffee cup, smiling",
  ["친정아버지는 화물차를 모셨습니다.","새벽에 나가 밤에 들어오셨고, 손톱 밑이 늘 까맸어요."]),
 ("b3","An empty snowy mountain road at night, tire tracks fading into the falling snow, quiet, sad, nobody",
@@ -60,11 +60,11 @@ B=[
  ["그리고 일어나서, 외투를 입었어요.","이혼하자./"]),
 ("f3",f"{YC}, looking back over her shoulder at an open front door, sad but resolute, cold evening light",
  ["남편이 웃더군요. 고작 말 한마디 가지고 그러냐고요.","말 한마디가 아니야. 팔 년 동안, 당신은 그 한마디를 안 해줬어./"]),
-("g1","An old beige 1990s landline telephone ringing on a small table at night beside a lamp, nobody",
+("g1","A smartphone with a softly glowing blank screen lying on a small bedside table at night beside a lamp, nobody",
  ["그날 밤, 뜻밖에도 시아버지한테서 전화가 왔습니다. 평생 말씀이 없던 분이었어요."]),
-("g2",f"{FA}, holding a landline telephone receiver, sitting alone in a dark hallway, remorseful face",
+("g2",f"{FA}, holding a smartphone to his ear, sitting alone in a dark hallway, remorseful face",
  ["정희야. 그 돈, 누가 뭐래도 주지 마라./","한참 숨소리만 들리더니, 이러셨습니다.","내가 그 자리에서 말했어야 했는데. 미안하다./"]),
-("g3","Korean woman aged 33 with chin-length black hair, plain black mourning dress, sitting on the floor of a small dark room, crying hard with one hand covering her eyes, a beige rotary telephone on the floor beside her",
+("g3","Korean woman aged 33 with chin-length black hair, plain black mourning dress, sitting on the floor of a small dark room, crying hard with one hand covering her eyes, a smartphone on the floor beside her",
  ["그 집에서 팔 년 만에 처음 들은, 미안하다는 말이었어요.","그 말을 듣고서야, 저는 장례식 때도 못 운 울음을 다 울었습니다./"]),
 ("h1",f"{HU}, wearing a brown jacket, standing outside a gate in early spring, pleading, {YC}, facing him with a calm face",
  ["남편은 석 달을 찾아왔습니다. 시누이 혼수는 없던 일로 했다고요.","그런데 마지막 날까지, 이 말을 하더군요.","그 돈 안 건드리면 되는 거잖아./"]),
@@ -75,7 +75,7 @@ B=[
 ("i2",f"{K}, handing mended trousers to a smiling elderly customer in a small alteration shop",
  ["사람들은 제가 영수 엄마인 줄 압니다. 저는 굳이, 고쳐주지 않아요./"]),
 ("i3",f"{K}, rolling up the metal shutter of a small shop in a market alley at sunrise, seen from behind",
- ["삼십일 년째, 매일 아침 그 이름 밑에서 셔터를 올립니다."]),
+ ["벌써 삼 년째, 매일 아침 그 이름 밑에서 셔터를 올립니다."]),
 ("i4","An old sewing machine by a sunny window, one small blank yellowed note paper taped on the wall in front of it, spools of thread, nobody",
  ["증서 뒤에 붙어 있던 쪽지는, 재봉틀 앞에 붙여뒀고요./"]),
 ("i5",f"Close-up portrait of {K}, smiling with moist eyes, looking up at warm sunlight",
@@ -90,3 +90,7 @@ V=[("va",f"{MO}, peeling an apple at a low living room table, speaking casually 
 ("ve",f"{HU}, shouting angrily, face red, half standing up from a low table"),
 ("vf",f"Close-up portrait of {Y}, looking straight at the viewer, calm and strong, slight cold smile, inside a 1990s Korean living room with a sofa and wallpaper behind her")]
 SHORT=[("va","",["a1_0/"]),("vb","",["a2_0/"]),("vc","",["d2_1/"]),("vd","",["e1_1/"]),("ve","",["e3_0"]),("vf","",["e5_1/"])]
+
+# 배역별 목소리: 적지 않은 줄은 NARR(이야기하는 사람)
+NARR="dl"
+ROLE={"a1_0":"gm","c2_0":"gm","c2_1":"gm"}
