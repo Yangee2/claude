@@ -9,7 +9,7 @@ DA="60-year-old Korean truck driver with tanned kind face, navy work jacket, gra
 ST="Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, South Korean setting, no text, no letters. "
 B=[
 ("a1",f"{MO}, peeling an apple at a low living room table, speaking casually with a smile, 1990s living room",
- ["사돈어른 보험금 나왔다며. 그걸로 우리 막내 혼수나 해주자./"]),
+ ["너네 아빠 보험금 나왔다며. 그걸로 우리 막내 혼수나 해주자./"]),
 ("a2",f"Close-up portrait of {Y}, frozen in disbelief, living room",
  ["아버지 사십구재를 지낸, 바로 다음 날이었습니다.","시어머니가 과일을 깎으면서, 그 말을 하셨어요./"]),
 ("b1",f"{K}, sitting at a sewing machine in a small cozy alteration shop, calm smile, looking at the viewer",
