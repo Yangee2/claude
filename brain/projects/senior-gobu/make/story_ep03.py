@@ -1,14 +1,14 @@
 K="36-year-old Korean woman with black hair tied back in a low ponytail, mustard yellow cardigan, a tape measure around her neck"
-Y="Korean woman aged 33 with chin-length black hair, plain black mourning dress, a small white ribbon hairpin, 1990s"
-YC="Korean woman aged 33 with chin-length black hair, long dark gray coat, 1990s"
-HU="slightly chubby Korean man aged 36 with side-parted black hair, beige sweater, 1990s"
+Y="Korean woman aged 33 with chin-length black hair, plain black mourning dress, a small white ribbon hairpin"
+YC="Korean woman aged 33 with chin-length black hair, long dark gray coat"
+HU="slightly chubby Korean man aged 36 with side-parted black hair, beige sweater"
 MO="Korean woman aged 62 with short tight permed black hair, maroon knit vest, gold necklace"
 SI="Korean woman aged 27 with long wavy brown hair, pink sweater"
 FA="thin Korean man aged 67, bald with gray hair on the sides, gray cardigan"
 DA="60-year-old Korean truck driver with tanned kind face, navy work jacket, gray flat cap"
 ST="Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, South Korean setting, no text, no letters. "
 B=[
-("a1",f"{MO}, peeling an apple at a low living room table, speaking casually with a smile, 1990s living room",
+("a1",f"{MO}, peeling an apple at a low living room table, speaking casually with a smile, apartment living room",
  ["너네 아빠 보험금 나왔다며. 그걸로 우리 막내 혼수나 해주자./"]),
 ("a2",f"Close-up portrait of {Y}, frozen in disbelief, living room",
  ["아버지 사십구재를 지낸, 바로 다음 날이었습니다.","시어머니가 과일을 깎으면서, 그 말을 하셨어요./"]),
@@ -26,9 +26,9 @@ B=[
  ["저는 그 돈을 한 푼도 못 썼습니다.","통장을 열면, 아버지가 정말 가신 게 될 것 같아서요./"]),
 ("c1",f"{Y}, looking sideways with suspicion at {HU}, who avoids her eyes, sitting on a living room floor",
  ["그 돈 이야기를 아는 사람은 남편뿐이었습니다.","시어머니가 아신다는 건, 남편이 말했다는 뜻이지요./"]),
-("c2",f"{MO}, lecturing with a stern face, pointing with a fruit knife handle toward an apple plate, 1990s living room",
+("c2",f"{MO}, lecturing with a stern face, pointing with a fruit knife handle toward an apple plate, apartment living room",
  ["막내가 시집가는데 장롱 하나 번듯하게 못 해주면, 우리 집이 뭐가 되니.","너도 이 집 식구잖아./"]),
-("c3",f"{SI}, cheerfully unfolding a long sheet of paper on a low table, 1990s living room",
+("c3",f"{SI}, cheerfully unfolding a long sheet of paper on a low table, apartment living room",
  ["시누이는 옆에서 혼수 목록을 펼쳤습니다.","냉장고, 세탁기, 장롱, 예단. 벌써 가격까지 다 적혀 있더군요./"]),
 ("c4","Top-down flat view of one large completely blank white sheet of paper filling most of the frame, on a wooden table, a plate of apple slices at the edge",
  ["맨 밑에 합계가 있었습니다. 이천팔백만 원./","이백만 원은, 남겨주려고 했나 봅니다./"]),
@@ -36,23 +36,23 @@ B=[
  ["저는 남편을 봤어요. 한마디만 해주길 바랐습니다.","엄마, 그건 아니지. 그 한마디면 됐어요./"]),
 ("d2",f"{HU}, eating an apple slice with an easygoing careless smile, sitting at a low table",
  ["남편은 사과를 한 쪽 집어 먹더니, 이러더군요.","에이, 그럴 수도 있지. 가족끼리 돕자는 건데 뭘 그런 얼굴을 해./"]),
-("d3",f"Close-up portrait of {Y}, hurt eyes full of tears, inside a 1990s Korean living room with a sofa and wallpaper behind her",
+("d3",f"Close-up portrait of {Y}, hurt eyes full of tears, inside a Korean apartment living room with a sofa and wallpaper behind her",
  ["그럴 수도 있지./","팔 년 동안 들은 말이었습니다."]),
-("d4","Korean woman aged 30 with chin-length black hair, pale and exhausted, cooking many ritual foods alone in a kitchen late at night, 1990s",
+("d4","Korean woman aged 30 with chin-length black hair, pale and exhausted, cooking many ritual foods alone in a kitchen late at night",
  ["제 생일을 잊었을 때도, 유산하고 누워 있는데 제사 음식을 하라고 하셨을 때도, 남편은 늘 그 말이었어요./"]),
 ("d5",f"{Y}, sitting alone in the foreground, lonely, while {HU} and {MO} chat happily in the blurred background",
  ["저는 그게 순한 성격인 줄 알았습니다.","그런데 그날 알았어요. 그 사람은 순한 게 아니라, 제 일이 남의 일이었던 겁니다./"]),
-("e1",f"{Y}, sitting upright with a calm cold face, speaking, 1990s living room",
+("e1",f"{Y}, sitting upright with a calm cold face, speaking, apartment living room",
  ["저는 화를 내지 않았어요. 대신, 하나만 물었습니다.","여보. 아버님 돌아가시면 그 보험금으로, 내 동생 장가보내도 돼?/"]),
-("e2",f"{HU}, frozen, holding a fork with a bitten apple slice in front of his open mouth, wide eyes, inside a 1990s living room",
+("e2",f"{HU}, frozen, holding a fork with a bitten apple slice in front of his open mouth, wide eyes, inside an apartment living room",
  ["사과 씹는 소리가, 뚝 그쳤습니다./"]),
 ("e3",f"{HU}, shouting angrily, face red, half standing up from a low table",
  ["당신 지금 무슨 말을 그렇게 해? 멀쩡히 살아 계신 분을 두고!"]),
-("e4",f"{MO}, shocked, putting down a fruit knife, next to {SI}, shouting angrily, 1990s living room",
+("e4",f"{MO}, shocked, putting down a fruit knife, next to {SI}, shouting angrily, apartment living room",
  ["시어머니도 칼을 내려놓으셨어요. 시누이는 소리를 질렀고요./"]),
-("e5",f"Close-up portrait of {Y}, looking straight at the viewer, calm and strong, slight cold smile, inside a 1990s Korean living room with a sofa and wallpaper behind her",
+("e5",f"Close-up portrait of {Y}, looking straight at the viewer, calm and strong, slight cold smile, inside a Korean apartment living room with a sofa and wallpaper behind her",
  ["저는 남편 얼굴을 똑바로 보고 말했습니다.","왜. 그럴 수도 있지./"]),
-("e6",f"Exactly three people sitting apart in silence around a low table in a 1990s living room, all looking down: {HU}; {MO}; {SI}",
+("e6",f"Exactly three people sitting apart in silence around a low table in an apartment living room, all looking down: {HU}; {MO}; {SI}",
  ["아무도, 말을 못 했습니다./"]),
 ("f1",f"{Y}, standing up in a living room, eyes wet, speaking firmly, looking down at {HU}, who sits on the floor",
  ["당신은 듣기만 해도 그렇게 화가 나지. 나는 어제, 우리 아버지 사십구재를 지냈어.","이 돈은 돈이 아니야. 우리 아버지가 새벽마다 졸음 참아가며 부은 거야./"]),
@@ -68,7 +68,7 @@ B=[
  ["그 집에서 팔 년 만에 처음 들은, 미안하다는 말이었어요.","그 말을 듣고서야, 저는 장례식 때도 못 운 울음을 다 울었습니다./"]),
 ("h1",f"{HU}, wearing a brown jacket, standing outside a gate in early spring, pleading, {YC}, facing him with a calm face",
  ["남편은 석 달을 찾아왔습니다. 시누이 혼수는 없던 일로 했다고요.","그런데 마지막 날까지, 이 말을 하더군요.","그 돈 안 건드리면 되는 거잖아./"]),
-("h2","Close-up of a woman's hand pressing a small red name seal onto a blank white paper on an office desk",
+("h2","Close-up of a woman's hand with a dark gray coat sleeve pressing a small red name seal onto a blank white paper on a plain wooden desk, nothing else on the desk",
  ["그래서, 도장을 찍었습니다./","그 사람은 끝까지, 제가 돈 때문에 떠나는 줄 알았어요./"]),
 ("i1","Front view of a tiny old alteration shop in a Korean market alley with one large completely blank cream signboard above the glass door, sewing machine and clothes visible inside, morning light, nobody",
  ["아버지 돈으로, 시장 골목에 조그만 옷 수선집을 냈습니다.","간판에는, 아버지 이름을 넣었어요. 영수네 수선집./"]),
@@ -83,12 +83,12 @@ B=[
 ("j1","A plate with neatly cut apple slices and one fork on a low wooden table, empty floor cushions around, evening light, nobody",
  ["여러분이라면 어떻게 하셨을까요.","한 번은 참아야 했을까요. 아니면, 그날 일어선 게 맞았을까요.","댓글로 이야기 들려주세요. 다음 주에도, 새로운 이야기를 들고 오겠습니다./"]),
 ]
-V=[("va",f"{MO}, peeling an apple at a low living room table, speaking casually with a smile, 1990s living room"),
+V=[("va",f"{MO}, peeling an apple at a low living room table, speaking casually with a smile, apartment living room"),
 ("vb",f"Close-up portrait of {Y}, frozen in disbelief, living room"),
 ("vc",f"{HU}, eating an apple slice with an easygoing careless smile, sitting at a low table"),
 ("vd",f"{Y}, sitting upright with a calm cold face, speaking, living room"),
 ("ve",f"{HU}, shouting angrily, face red, half standing up from a low table"),
-("vf",f"Close-up portrait of {Y}, looking straight at the viewer, calm and strong, slight cold smile, inside a 1990s Korean living room with a sofa and wallpaper behind her")]
+("vf",f"Close-up portrait of {Y}, looking straight at the viewer, calm and strong, slight cold smile, inside a Korean apartment living room with a sofa and wallpaper behind her")]
 SHORT=[("va","",["a1_0/"]),("vb","",["a2_0/"]),("vc","",["d2_1/"]),("vd","",["e1_1/"]),("ve","",["e3_0"]),("vf","",["e5_1/"])]
 
 # 배역별 목소리: 적지 않은 줄은 NARR(이야기하는 사람)
