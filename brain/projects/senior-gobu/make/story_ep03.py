@@ -74,7 +74,7 @@ B=[
  ["아버지 돈으로, 시장 골목에 조그만 옷 수선집을 냈습니다.","간판에는, 아버지 이름을 넣었어요. 영수네 수선집./"]),
 ("i2",f"{K}, handing mended trousers to a smiling elderly customer in a small alteration shop",
  ["사람들은 제가 영수 엄마인 줄 압니다. 저는 굳이, 고쳐주지 않아요./"]),
-("i3",f"{K}, rolling up the metal shutter of a small shop in a market alley at sunrise, seen from behind",
+("i3",f"{K}, seen from behind, lifting a plain metal roller shutter of a small shop in the early morning, plain bare brick walls, no signboards, no posters, potted plants",
  ["벌써 삼 년째, 매일 아침 그 이름 밑에서 셔터를 올립니다."]),
 ("i4","An old sewing machine by a sunny window, one small blank yellowed note paper taped on the wall in front of it, spools of thread, nobody",
  ["증서 뒤에 붙어 있던 쪽지는, 재봉틀 앞에 붙여뒀고요./"]),

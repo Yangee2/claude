@@ -1,8 +1,8 @@
 K="Korean woman aged 38 with shoulder-length brown hair, sage green blouse, beige trousers"
 Y="Korean woman aged 28 with long straight black hair, light blue dress"
 P="Korean woman aged 33 with long straight black hair"
-E_="Korean woman aged 63 with short permed dark gray hair, dark floral blouse"
-O="69-year-old Korean woman with short curly gray hair, kind wrinkled face, pale pink cardigan"
+E_="Korean woman aged 65 with short permed dark gray hair, dark floral blouse"
+O="75-year-old Korean woman with short curly gray hair, kind wrinkled face, pale pink cardigan"
 C="Korean female caregiver aged 50 with a short ponytail, mint green uniform"
 ST="Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, modern South Korean setting, no text, no letters. "
 B=[
@@ -31,7 +31,7 @@ B=[
 ("d4",f"Two women eating at one kitchen table in silence, not looking at each other: {P}, gray sweater; {E_}",
  ["그날부터 저도 마음을 반쯤 닫고 살았습니다. 할 도리만 하자, 그랬지요./"]),
 ("e1",f"{K}, pushing a wheelchair in a hospital garden in autumn, {O}, sitting in the wheelchair with a knee blanket",
- ["어머님은 올해 예순아홉이세요.","지난달에 계단에서 넘어져 고관절을 다치셨고, 지금은 재활병원에 계십니다."]),
+ ["어머님은 올해 일흔다섯이세요.","지난달에 계단에서 넘어져 고관절을 다치셨고, 지금은 재활병원에 계십니다."]),
 ("e2",f"{K}, peeling an apple beside a hospital bed, {O}, sitting on the bed looking out the window, quiet hospital room",
  ["저는 퇴근하고 매일 들렀습니다. 과일 깎아드리고, 손톱 깎아드리고.","할 말이 없으면, 둘이 창밖만 봤어요./"]),
 ("f1",f"{K}, sitting in the back seat of a taxi at evening, anxious face, city lights through a rainy window",
@@ -43,7 +43,7 @@ B=[
 ("g1","sketchbook",
  ["첫 장을 넘겼습니다./","김수진. 김수진. 김수진./","삐뚤삐뚤한 글씨가, 종이 한가득이었어요./"]),
 ("g2","Close-up of an older woman's wrinkled hand with a pale pink sleeve gripping a pencil tightly over a blank white paper on a desk, soft window light",
- ["어머님이 봄부터 복지관 한글 교실에 다니셨답니다. 가족들한테는 비밀로 하시고요.","예순아홉에, 처음으로 연필을 잡으신 거예요./"]),
+ ["어머님이 봄부터 복지관 한글 교실에 다니셨답니다. 가족들한테는 비밀로 하시고요.","일흔다섯에, 처음으로 연필을 잡으신 거예요./"]),
 ("g3",f"{O}, sitting up in a hospital bed at night under a small lamp, writing in a sketchbook with a pencil, concentrating, moonlight",
  ["선생님이 그러더군요.","보통은 자기 이름부터 배우잖아요. 그런데 어머님은, 이 이름부터 가르쳐달라고 하셨대요./","이제 안 보고도 쓴다고, 아침부터 수진 씨를 찾으신 거예요./"]),
 ("h1",f"Close-up portrait of {K}, tears welling in her eyes, one hand over her mouth, hospital hallway",
