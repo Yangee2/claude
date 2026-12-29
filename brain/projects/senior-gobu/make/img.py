@@ -1,8 +1,9 @@
 import torch,time,os,sys
 from diffusers import Flux2KleinPipeline as P
+import story
 from story import B,ST,V
 torch.set_num_threads(4); D=torch.bfloat16
-X=[(b[0],b[1]) for b in B]+V
+X=[(b[0],b[1]) for b in B]+V+getattr(story,'T',[])
 X=[x for x in X if not os.path.exists(f"img/{x[0]}.png")]
 if len(sys.argv)>1: X=[x for x in X if x[0] in sys.argv[1:]]
 E="img/emb.pt"; emb=torch.load(E) if os.path.exists(E) else {}

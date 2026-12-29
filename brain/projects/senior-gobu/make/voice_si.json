@@ -1,0 +1,28 @@
+{
+ "role": "si",
+ "name": "시누이 40대",
+ "seed": 430,
+ "others": [
+  "gm",
+  "dl"
+ ],
+ "f0": [
+  165,
+  290
+ ],
+ "base": "voices_base.json",
+ "text": "아니, 내가 뭐 큰 걸 바랐니? 가족끼리 그 정도는 해줄 수 있잖아. 너는 꼭 사람을 이상하게 만들더라. 됐어, 끊어.",
+ "designs": [
+  "Korean woman aged 43. Sharp, nasal, haughty voice, high pitch, crisp fast speech, irritated and demanding, bright hard timbre.",
+  "Korean woman aged 45 with a husky, raspy, smoky low voice, bossy and sarcastic, clipped speech.",
+  "40대 한국 여성. 비음이 아주 강하고 앵앵거리는 높은 목소리, 얄밉게 쏘아붙이듯 말한다.",
+  "Wealthy arrogant Korean lady in her late forties, theatrical, exaggerated intonation, thick resonant voice, condescending drama villain.",
+  "40대 중반 한국 여성. 걸걸하고 허스키한 굵은 목소리, 거칠고 짜증스럽게 몰아붙인다.",
+  "Korean woman in her forties, shrill, thin, piercing voice, whiny and pushy, high pitch, nagging older sister."
+ ],
+ "lines": [
+  "우리 냉장고 바꿀 때 됐는데, 절반만 보태. 이번 휴가, 숙소는 너희가 잡아줘.",
+  "입학식 날 엄마가 초라하면, 애가 기죽어. 그러니까 이게 애 선물이지. 너, 후회하지 마라.",
+  "가방은 됐고, 내 정장 한 벌 해줘. 엄마한테 매달 용돈은 드리면서, 나한테 쓸 돈은 없어?"
+ ]
+}

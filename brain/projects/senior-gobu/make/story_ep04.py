@@ -7,7 +7,7 @@ ST="Soft gouache storybook illustration, warm muted colors, visible brush textur
 B=[
 ("a1",f"{SI}, talking on a smartphone with a demanding smirk, sitting on a sofa with legs crossed",
  ["우리 애 입학 선물 말이야. 가방은 됐고, 내 정장 한 벌 해줘./"]),
-("a2",f"Close-up portrait of {K}, holding a smartphone at her ear, baffled face, kitchen",
+("a2",f"Portrait of {K}, one hand holding one smartphone to her ear, the other arm down, baffled face, kitchen",
  ["조카가 초등학교에 들어가던 해, 시누이가 전화로 한 말입니다.","저는, 잘못 들은 줄 알았어요./"]),
 ("b1",f"{K}, sitting at a small dining table with a cup of tea, gentle calm face, looking at the viewer",
  ["저는 올해 서른다섯, 유진이라고 합니다. 결혼한 지 칠 년 됐어요.","시누이는 남편의 하나뿐인 누나입니다."]),
@@ -15,7 +15,7 @@ B=[
  ["저는 이미 책가방을 사뒀습니다.","조카가 좋아하는 파란색으로요. 안쪽에 이름표도 달아놨어요./"]),
 ("b3","An elegant ivory tweed women's suit jacket and skirt on a mannequin in a luxury boutique with gold lighting, nobody, no signs",
  ["그런데 시누이가, 사진을 한 장 보내더군요.","백화점에 걸린 명품 정장이었습니다. 삼백팔십만 원./"]),
-("c1",f"{K}, talking on a smartphone, asking a question with raised eyebrows, living room",
+("c1",f"{K}, one hand holding one smartphone to her ear, the other hand resting on her lap, raised eyebrows, sitting in front of a plain wall",
  ["형님, 입학은 민준이가 하는데, 왜 형님 옷을 사요?"]),
 ("c2",f"Close-up of {SI}, talking on a smartphone, chin raised, haughty face",
  ["입학식 날 엄마가 초라하면, 애가 기죽어. 그러니까 이게 애 선물이지./"]),
@@ -23,7 +23,7 @@ B=[
  ["저희 부부 한 달 생활비보다 큰돈이었습니다.","못 해드린다고 했어요. 시누이가 소리를 질렀고, 저도 그날은 참지 않았습니다./"]),
 ("c4",f"{SI}, glaring, lowering a smartphone from her ear, dark living room, cold light",
  ["너, 후회하지 마라./","전화가, 뚝 끊겼습니다./","그 말이 무슨 뜻인지는, 일주일 뒤에 알았어요./"]),
-("d1",f"{MO}, smiling warmly and handing a full food container to {K}, at an apartment entrance",
+("d1",f"Two people only. On the left {MO}, smiling warmly, handing a full food container to one single younger woman on the right, {K}, at an apartment entrance",
  ["시어머니는 원래, 저한테 참 다정하신 분이었습니다.","갈 때마다 반찬통을 채워주시고, 문 앞에서 손을 흔들어주셨어요./"]),
 ("d2",f"{MO}, turning her back coldly in an apartment entrance, {K}, standing at the door with a sad face",
  ["그런데 그 주말에는, 현관에서 저를 보시고도 말씀이 없으셨습니다."]),
@@ -41,7 +41,7 @@ B=[
  ["어머니, 저 그런 말 한 적 없어요.","그럼, 내 딸이 거짓말을 했다는 거냐./","그 말 앞에서는, 아무 말도 할 수가 없었습니다./"]),
 ("f1",f"{K}, standing still on a night street under a street lamp, looking at a smartphone in her hand, sudden realization",
  ["집에 오는 길에, 문득 생각이 났어요.","제 전화기는, 통화가 자동으로 녹음됩니다. 일 때문에 켜둔 거였어요./"]),
-("f2",f"{K} and {HU}, sitting side by side at a dining table at night under a lamp, both looking down at a smartphone lying on the table, serious",
+("f2",f"{K} and {HU}, sitting side by side at a dining table at night under a lamp, empty hands folded on the table, both looking down at one single smartphone lying flat in the middle of the table, serious",
  ["그날 밤 남편과 식탁에 앉아서, 그 통화를 처음부터 끝까지 들었습니다.","남편은 한마디도 하지 않았어요. 다 듣고, 이러더군요.","내일, 엄마한테 같이 가자./"]),
 ("g1",f"{K}, placing a smartphone on a low table in front of {MO}, {HU}, sitting beside them, living room, tense",
  ["다음 날, 어머님 앞에 전화기를 내려놓았습니다.","어머니, 제 말은 안 믿으셔도 돼요. 이것만, 한 번 들어주세요./"]),
@@ -101,3 +101,6 @@ ROLE={k:"gm" for k in("e1_1","e2_1","e4_1","i1_2","i4_0","k1_1")}
 ROLE.update({k:"si" for k in("a1_0","c2_0","c4_0","g2_0","g3_0","h3_0","h3_1","h3_2","j2_0")})
 # 녹음 재생 장면: 전화기 소리로 처리
 PHONE=["g2_0","g2_1","g3_0","g3_1","h3_0","h3_1","h3_2"]
+
+# 썸네일용 그림
+T=[("t1",f"Two people. On the right, {K}, close to the viewer, holding up one smartphone with a determined face; behind her on the far right {MO}, shocked, one hand over her mouth; the left half is a plain empty warm wall")]

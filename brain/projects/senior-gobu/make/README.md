@@ -10,3 +10,5 @@
 - 2026-12-28 목소리 고정: 문장별로 따로 만들면 음높이가 141~252Hz로 흔들려 다른 사람처럼 들린다(사용자 지적). 반드시 문단째 읽히고(tts2.py) 음높이를 맞춘다(level.py). 이웃 문장 차이 3반음 이하가 기준. tts_old.py 는 옛 방식이라 쓰지 않는다.
 - 2026-12-29 배역별 목소리: 시어머니 60대(voice_gm.flac), 며느리 30대(voice_dl.flac). story.py 의 NARR/ROLE 로 줄마다 배역을 정하고 tts3.py → level3.py 로 만든다. tts2.py, level.py, spk.py 의 유사도는 화자를 구분하지 못하니 쓰지 않는다. 화자 검사는 sv.py(WeSpeaker ResNet34)로 한다.
 - 4편부터: voice_si.py 로 시누이(40대) 목소리를 만들고, phone.py 로 story.py 의 PHONE 줄(녹음 재생)을 전화기 소리로 바꾼다. 순서는 tts3.py → level3.py → chk.py → phone.py.
+- 2026-12-30 새 배역 목소리는 voice_pick.py + voice_si.json/voice_mm.json 으로 만든다(voice_si.py, voice_mm.py 는 옛 방식). 처음 만든 시누이 목소리는 복제하면 며느리 목소리로 끌려가(며느리와 일치도 0.7~0.8) 새로 골랐다(0.2~0.5). 줄마다 자기 배역 일치도가 다른 배역보다 높은지 꼭 확인한다.
+- 2026-12-30 "네가"는 "내가"와 똑같이 들려 뜻이 바뀐다. tts3.py 가 소리만 "니가"로 읽히고 자막은 "네가"로 둔다.

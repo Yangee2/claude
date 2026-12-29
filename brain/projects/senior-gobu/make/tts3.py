@@ -10,7 +10,8 @@ SR=24000;torch.set_num_threads(4)
 VO=json.load(open("voices.json"));ROLE=getattr(story,"ROLE",{});NARR=story.NARR
 nz=lambda s:"".join(re.findall("[가-힣0-9]",s))
 L=[(f"{b[0]}_{i}",re.sub(r"삐[삐비빅,. ]*빅\.?","",x.rstrip("/")).strip().replace("공일일사","공, 일, 일, 사")) for b in B for i,x in enumerate(b[2])]
-L=[l for l in L if nz(l[1])];C=[]
+L=[(k,re.sub(r"(^|\s)네(가|(?= 남편))",r"\1니\2",x)) for k,x in L]  # 네가/내가가 똑같이 들려 뜻이 바뀌는 것을 막는다
+L=[l for l in L if nz(l[1]) and (not os.environ.get("ONLY") or ROLE.get(l[0],NARR) in os.environ["ONLY"].split(","))];C=[]
 for v in VO:
     c=[]
     for l in [l for l in L if ROLE.get(l[0],NARR)==v]:
@@ -24,6 +25,7 @@ os.makedirs("wav2",exist_ok=True);os.makedirs("chunk",exist_ok=True)
 print("chunks",[(v,len(c)) for v,c in C],flush=True)
 m=M.from_pretrained("m/Base",device_map="cpu",dtype=torch.bfloat16);w_=W("m/wh",compute_type="int8",cpu_threads=4)
 P={v:m.create_voice_clone_prompt(ref_audio=q["ref"],ref_text=q["text"])[0] for v,q in VO.items()}
+OT={v:sv(librosa.load(q["ref"],sr=SR)[0]) for v,q in VO.items()}  # 다른 배역 목소리로 끌려간 후보를 거른다
 def cuts(a,c):
     ws=[w for s in w_.transcribe(librosa.resample(a,orig_sr=SR,target_sr=16000),language="ko",word_timestamps=True,beam_size=2)[0] for w in s.words]
     H="";tm=[]
@@ -61,17 +63,17 @@ def pick():
         for i in I:
             for z in K[i]:
                 z["s"]=float(z["e"]@E);z["d"]=min(float(z["e1"]@E),float(z["e2"]@E));z["st"]=12*np.log2(H/z["h"]);z["mx"]=max(abs(12*np.log2(x/H)) for x in z["lf"] if x>0)
-                z["sc"]=abs(z["st"])*2+max(0,.95-z["s"])*30+max(0,.85-z["d"])*20+max(0,.92-z["q"])*40+max(0,z["mx"]-2.5)+6*len(z["bad"])
+                z["sc"]=abs(z["st"])*2+max(0,.95-z["s"])*30+max(0,.85-z["d"])*20+max(0,.92-z["q"])*40+max(0,z["mx"]-2.5)+6*len(z["bad"]);z["ot"]=max([float(z["e"]@OT[x])-float(z["e"]@OT[v]) for x in OT if x!=v] or [-1]);z["sc"]+=max(0,z["ot"]+.1)*30
             b=min(K[i],key=lambda z:z["sc"]);ch[i]=(b,H)
     return ch
 A=list(K);gen(A,SEED);gen(A,SEED+500);ch=pick()
 for rd in range(2):
-    bad=[i for i,(z,_) in ch.items() if z["bad"] or z["q"]<.85 or abs(z["st"])>1.2 or z["mx"]>3.6 or z["s"]<.85 or z["d"]<.72]
+    bad=[i for i,(z,_) in ch.items() if z["bad"] or z["q"]<.85 or abs(z["st"])>1.2 or z["mx"]>3.6 or z["s"]<.85 or z["d"]<.72 or z["ot"]>0]
     print("redo",bad,flush=True)
     if not bad: break
     gen(bad,SEED+1000+rd*500);ch=pick()
 for i,(z,H) in sorted(ch.items()):
-    print(f"c{i} {C[i][0]} f0={z['h']:.0f}/{H:.0f} 화자={z['s']:.2f}/{z['d']:.2f} txt={z['q']:.2f} 튐={z['mx']:.1f} bad={z['bad']}",flush=True)
+    print(f"c{i} {C[i][0]} f0={z['h']:.0f}/{H:.0f} 화자={z['s']:.2f}/{z['d']:.2f} txt={z['q']:.2f} 튐={z['mx']:.1f} 남과={z['ot']:+.2f} bad={z['bad']}",flush=True)
     a=z["a"];b=[0]+[int(q*SR) for q in z["cu"]]+[len(a)]
     for (n,_),x,y in zip(C[i][1],b,b[1:]): sf.write(f"wav2/{n}.wav",a[x:y],SR)
 print("DONE",flush=True)
