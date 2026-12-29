@@ -1,0 +1,52 @@
+ST="Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, modern South Korean setting, plain bare walls, no text, no letters. "
+NARR="gm"
+K="63-year-old Korean woman with short wavy salt-and-pepper hair, warm brown cardigan over a cream blouse"
+DL="34-year-old Korean woman with a sleek black shoulder-length bob, light gray office jacket"
+BO="a 2-year-old Korean toddler boy in a yellow sweater"
+S=[
+f"{DL}, standing in an apartment living room, careful serious face, speaking to the viewer",
+f"Close-up portrait of {K}, stunned hurt face, apartment living room",
+f"{K}, sitting on a sofa, gentle smile, looking at the viewer, {BO} playing with blocks beside her",
+f"{K}, sitting in a city bus at early dawn holding a cloth bag, snow falling outside the window",
+f"{DL}, offering a white envelope with both hands to {K}, apartment entrance",
+f"{K}, pushing a white envelope back to {DL} with a waving hand, smiling",
+f"Close-up portrait of {K}, slightly sad thoughtful face, looking aside",
+f"Close-up of two women's hands, one offering a white envelope and one gently pushing it back, warm light",
+f"Close-up of a white refrigerator door with several blank pastel sticky notes held by round magnets, kitchen, nobody",
+f"{K}, standing in front of a refrigerator with sticky notes, uneasy discouraged face",
+f"{K}, on an apartment stairway, clutching the handrail with both hands, one knee bent in pain, winter coat",
+f"{K}, carrying {BO} on her back, smiling through pain, living room",
+f"{DL}, standing in a kitchen with her back turned, talking on a smartphone",
+f"{K}, standing outside a kitchen door holding a baby bottle, shocked face",
+f"{DL}, sitting at a dining table facing {K}, careful serious face, evening",
+f"Close-up portrait of {K}, forced small smile, eyes full of sadness, evening",
+f"{K}, sitting alone in a bus at night looking out the window, reflection in the glass, lonely",
+(f"{K}, folding an apron and putting it in a cloth bag, sad face, apartment living room",1),
+f"Close-up of a woman's hand in a light gray jacket sleeve placing one small bankbook with a plain blank cover on a wooden dining table",
+f"Close-up portrait of {K}, puzzled face, looking down at a small bankbook in her hands",
+f"Close-up portrait of {DL}, gentle warm smile, encouraging, dining table",
+f"One open bankbook with two completely blank white pages lying flat on a wooden dining table, seen directly from above, nobody",
+f"Close-up portrait of {K}, breath held, wide wet eyes, hand on her chest",
+f"Close-up of an elderly woman's trembling hands holding a small open blank bankbook, a tear drop, warm light",
+f"{DL}, holding the hands of {K} across a dining table, sincere teary face",
+f"{K}, asking with a trembling tearful face at a dining table, {DL} listening",
+f"{DL}, looking down at the knees of {K} with a worried caring face, dining table",
+f"Close-up portrait of {DL}, wet eyes, soft worried smile",
+f"Close-up portrait of {K}, realizing, one hand over her mouth, tears",
+f"{K}, turning and pointing at a white refrigerator with blank sticky notes, curious face, kitchen",
+f"{DL}, blushing with embarrassment, covering her cheeks with both hands, laughing",
+f"Close-up portrait of {K}, laughing and crying at the same time",
+f"{K} and {DL}, hugging each other in a warm kitchen, both teary and smiling",
+f"{K}, in a hospital gown, sitting in a hospital bed with a bandaged knee, {DL} sleeping on a narrow bed beside her",
+f"{K}, in a hospital gown, gently pulling a blanket over sleeping {DL}, night, soft lamp",
+f"{K}, playing happily with {BO} on a living room floor, toys around, sunny",
+f"{DL}, opening an apartment front door with a bright welcoming smile, arms open, {BO} beside her",
+f"Close-up portrait of {K}, bright happy smile, sunny apartment entrance",
+f"{K} and {DL}, sitting side by side on a park bench watching {BO} play, spring sunlight",
+]
+V=[f"{DL}, careful serious face, speaking to the viewer, apartment living room",
+f"{K}, stunned hurt face, apartment living room",
+f"{K}, carrying {BO} on her back, smiling through pain, living room",
+f"{DL}, sitting at a dining table, sliding one small plain bankbook forward with both hands",
+f"{K}, breath held, wide wet eyes, one hand on her chest"]
+T=f"On the right side of the picture, {K}, sitting beside an empty baby stroller, sad lonely face; the left half is an empty plain warm beige wall"

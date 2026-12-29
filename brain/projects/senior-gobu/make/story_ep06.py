@@ -1,0 +1,63 @@
+ST='Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, modern South Korean setting, plain bare walls, no text, no letters. '
+B=[
+('a1', '55-year-old Korean woman with short brown hair, beige trench coat, standing outside a small cozy bakery with shelves of bread, holding a paper bag, smiling and speaking kindly to the viewer', ['어머, 사장님 아내분은 저 안에 계신 젊은 분 아니셨어요?/']),
+('a2', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, standing outside the glass door of a small cozy bakery with shelves of bread, one hand on her belly, stunned face', ['제 가게 앞에서, 처음 보는 손님이 저한테 한 말입니다.', '저는, 임신 구 개월이었어요./']),
+('a3', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, wearing a mustard yellow bakery apron, standing behind the counter of a small cozy bakery with shelves of bread, calm gentle smile, looking at the viewer', ['저는 올해 서른넷, 미진이라고 합니다. 작은 빵집을 하고 있어요.']),
+('a4', 'Younger 34-year-old Korean woman with a shoulder-length wavy dark brown bob, wearing a mustard yellow bakery apron, kneading dough alone at a wooden table in a small bakery before dawn, dark blue window', ['스물다섯에, 혼자 모은 돈으로 차린 가게입니다.', '새벽 네 시에 일어나 반죽을 했고, 앞치마에는 제 이름을 수놓았어요./']),
+('a5', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, happily buying a loaf of bread at the counter of a small cozy bakery with shelves of bread, 34-year-old Korean woman with a shoulder-length wavy dark brown bob in a mustard yellow bakery apron handing it to him', ['남편은 원래, 그 가게 손님이었습니다.', '매일 아침 식빵을 사 가던 사람이었어요./']),
+('a6', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, sitting on a sofa holding both hands of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, sincere warm face', ['결혼하고 이듬해, 아이가 생겼습니다.', '남편이 제 손을 잡고, 이러더군요.', '나 회사 그만둘게. 가게는 내가 볼 테니까, 당신은 쉬기만 해./']),
+('b1', 'Close-up portrait of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, tears of gratitude, touched smile, home living room', ['고마워서, 울었습니다./']),
+('b2', 'Close-up of one plain mustard yellow apron with a blank chest, hanging alone on a wooden wall hook in a bakery, soft morning light, nobody', ['제 앞치마를, 제 손으로 벗어서 걸어뒀어요./']),
+('b3', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, sitting at a home table looking down at a small open bankbook, puzzled worried face, lamp light', ['그런데 두 달쯤 지나니까, 통장이 이상했습니다.', '손님은 늘었다는데, 남는 돈은 반으로 줄었어요./']),
+('b4', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, and 38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, at a home dining table, she asks with a worried face, he waves his hand dismissively without looking at her', ['여보, 이번 달은 왜 이렇게 적어?', '재룟값이 올라서 그래. 당신은 신경 쓰지 말라니까./']),
+('b5', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, standing at an apartment front door blocking the way with one raised palm, forced smile, 34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant facing him with a coat in her hand', ['가게에 나가보겠다고 하면, 남편은 꼭 말렸습니다.', '밀가루 날리는데 아기한테 안 좋아. 나를 못 믿어?/']),
+('b6', '67-year-old Korean woman with short permed gray hair, dark green blouse, sitting on a sofa, pointing a finger while scolding, stern face', ['시어머니도 거드셨어요.', '남자가 직장까지 버리고 도와주는데, 의심하면 못쓴다./']),
+('c1', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, sitting alone by a window at home, hands on her belly, lonely quiet face, dusk', ['그 말이 미안해서, 저는 더 묻지 않았습니다./']),
+('c2', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, walking out of a hospital building on a sunny day, happy smile, one hand on her belly', ['그날은 병원에 다녀오는 길이었어요. 아기가 건강하다는 말을 듣고, 남편한테 제일 먼저 알려주고 싶었습니다.']),
+('c3', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, walking along a sunny street toward a small bakery with a glass door, seen from behind', ['연락도 없이, 가게로 갔어요./']),
+('c4', '55-year-old Korean woman with short brown hair, beige trench coat, outside a bakery, tilting her head and pointing toward the glass door, 34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant standing in front of her with a frozen face', ['문 앞에서 만난 손님이, 그 말을 한 겁니다.', '사장님 아내분은, 저 안에 계신 젊은 분 아니셨냐고요./']),
+('c5', '26-year-old Korean woman with long straight black hair, white blouse, wearing a mustard yellow bakery apron, laughing behind the counter of a small cozy bakery with shelves of bread, seen through a glass door', ['유리문 너머로, 아르바이트생이 보였습니다.', '제 이름이 수놓인, 제 앞치마를 입고 있었어요./']),
+('c6', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, standing behind 26-year-old Korean woman with long straight black hair, white blouse, tying the strings of her mustard yellow bakery apron at her back, both smiling, inside a small cozy bakery with shelves of bread', ['남편이 그 앞치마 끈을, 뒤에서 묶어주고 있었습니다.', '저한테는, 한 번도 해준 적 없는 일이었어요./']),
+('d1', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt and 26-year-old Korean woman with long straight black hair, white blouse in a mustard yellow bakery apron, inside a small cozy bakery with shelves of bread, both turning around with shocked faces toward the viewer', ['문을 열었더니, 종소리가 울렸습니다. 둘이 동시에 돌아보더군요./']),
+('d2', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, standing inside a small cozy bakery with shelves of bread, calm cold face, holding out one open hand', ['저는 소리를 지르지 않았어요. 앞치마만 보고, 말했습니다.', '그거, 벗어주세요. 제 거예요./']),
+('d3', '26-year-old Korean woman with long straight black hair, white blouse, wearing a mustard yellow bakery apron, embarrassed blushing face, looking down, holding the apron strings, bakery interior', ['아르바이트생 얼굴이, 빨개졌습니다.', '사장님이, 이제 안 쓰는 거라고 하셨는데요./']),
+('d4', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, grabbing the arm of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, pleading panicked face, bakery interior', ['남편이 제 팔을 붙잡았어요. 오해야. 그냥 일하다 보니까 친해진 거야.']),
+('d5', 'Close-up of the hands of a pregnant woman in a cream knit dress pulling open a wooden cash drawer on a bakery counter', ['저는 계산대 서랍을 열었습니다./']),
+('d6', "Close-up of a woman's hands holding a thick bundle of crumpled blank white receipts above an open wooden drawer, bakery counter", ['영수증 뭉치가, 나오더군요. 목걸이. 바닷가 숙소. 두 사람 저녁값./', '재룟값이 올랐다던, 그 돈이었습니다./']),
+('e1', 'Close-up portrait of 38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, head bowed, ashamed face, avoiding eye contact, bakery interior', ['언제부터야./', '남편이 한참 만에, 대답했어요.', '당신이, 가게 안 나온 다음 달부터./']),
+('e2', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, sitting on a bathroom floor leaning against the wall, exhausted pale face, one hand over her mouth, holding a glass of water', ['제가 입덧으로 물도 못 넘기던, 그달이었습니다./']),
+('e3', '67-year-old Korean woman with short permed gray hair, dark green blouse, talking on a smartphone in a dim living room at night, stern persuading face', ['그날 밤, 시어머니가 전화를 하셨어요.', '남자가 한 번 실수한 거다. 배 속 애를 생각해야지./']),
+('e4', 'Close-up portrait of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, holding a smartphone to her ear, firm face with wet eyes, night, home', ['어머니. 애를 생각하니까, 이러는 거예요./']),
+('e5', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, sitting at a home table, arms spread, arguing with a demanding face, evening lamp', ['남편은 가게를 나눠달라고 했습니다. 자기가 직장까지 버리고 키운 가게라고요./']),
+('e6', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, sitting at a home table, holding up one old yellowed blank sheet of paper taken from a drawer, calm determined face', ['저는 서랍에서, 낡은 종이를 한 장 꺼냈어요.', '구 년 전, 제 이름으로 받은 영업 신고증이었습니다./']),
+('f1', 'Close-up portrait of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, calm resolute face, looking straight at the viewer, evening lamp light', ['당신은 내 가게를 봐준 거지, 키운 게 아니야.', '그리고 이제, 안 봐줘도 돼./']),
+('f2', "Close-up of a woman's hand putting a new brass padlock on a bakery glass door, morning light", ['다음 날, 자물쇠를 바꿨습니다.']),
+('f3', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, in a hospital gown, sitting in bed, holding a newborn baby wrapped in a white blanket, tender tired smile', ['한 달 뒤에 딸을 낳았고, 그해에 이혼했어요./']),
+('f4', '60-year-old Korean woman with short curly black hair carrying a baby on her back in a quilted wrap, standing beside 34-year-old Korean woman with a shoulder-length wavy dark brown bob in a mustard yellow bakery apron, inside a sunny small cozy bakery with shelves of bread', ['아이가 백일을 넘기고, 가게 문을 다시 열었습니다.', '친정엄마가 아기를 업고, 옆에 서 계셨어요./']),
+('f5', '55-year-old Korean woman with short brown hair, beige trench coat, inside a small cozy bakery with shelves of bread, bowing her head apologetically, 34-year-old Korean woman with a shoulder-length wavy dark brown bob in a mustard yellow bakery apron standing behind the counter', ['첫 손님은, 그날 문 앞에서 만났던 그분이었습니다.', '제 앞치마를 가만히 보시더니, 고개를 숙이시더군요.', '이 이름이, 사장님 이름이셨군요./']),
+('f6', 'Close-up portrait of 34-year-old Korean woman with a shoulder-length wavy dark brown bob, wearing a mustard yellow bakery apron, bright proud smile, teary eyes, bakery', ['네. 제가, 미진이에요./']),
+('g1', 'Close-up of one brand new plain mustard yellow apron with a blank chest, lying flat and folded neatly on a wooden table next to thread and a needle, nobody', ['앞치마는 새로 하나 맞췄습니다. 이름 옆에, 작은 이름을 하나 더 수놓았어요.', '제 딸, 봄이요./']),
+('g2', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, wearing a mustard yellow bakery apron, holding a baby girl on her hip, laughing together, in front of bread shelves', ['여러분이라면 어떻게 하셨을까요.']),
+('g3', 'A small bakery storefront with warm lit windows at dusk, a baby stroller parked by the glass door, no sign, nobody', ['아이를 생각해서 한 번은 덮어야 했을까요. 아니면, 자물쇠를 바꾼 게 맞았을까요.', '댓글로 이야기 들려주세요. 다음 주에도, 새로운 이야기를 들고 오겠습니다./']),
+]
+V=[
+('va', '55-year-old Korean woman with short brown hair, beige trench coat, standing outside a small cozy bakery with shelves of bread, speaking kindly to the viewer'),
+('vb', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, standing outside a glass bakery door, one hand on her belly, stunned face'),
+('vc', '38-year-old Korean man with short black hair and thin metal glasses, light gray shirt, sitting on a sofa, sincere warm face, hand on his chest, speaking to the viewer'),
+('vd', '26-year-old Korean woman with long straight black hair, white blouse, wearing a mustard yellow bakery apron, laughing behind a bakery counter, seen through a glass door'),
+('ve', '34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, inside a bakery, calm cold face, holding out one open hand toward the viewer'),
+('vf', '26-year-old Korean woman with long straight black hair, white blouse, wearing a mustard yellow bakery apron, embarrassed blushing face, looking down, bakery interior'),
+]
+SHORT=[
+('va', '', ['a1_0/']),
+('vb', '', ['a2_1/']),
+('vc', '', ['a6_2/']),
+('vd', '', ['c5_1/']),
+('ve', '', ['d2_1/']),
+('vf', '', ['d3_1/']),
+]
+NARR='dl'
+ROLE={'b6_1': 'gm', 'e3_1': 'gm'}
+T=[
+('t1', 'On the right side of the picture, 34-year-old Korean woman with a shoulder-length wavy dark brown bob, cream knit maternity dress, heavily pregnant, in profile, looking through a glass bakery door with a shocked hurt face, one hand on her belly; the left half is an empty plain warm beige wall'),
+]

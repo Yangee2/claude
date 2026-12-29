@@ -1,0 +1,63 @@
+ST='Soft gouache storybook illustration, warm muted colors, visible brush texture, gentle light, modern South Korean setting, plain bare walls, no text, no letters. '
+B=[
+('a1', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, standing in an apartment living room beside a big burlap sack full of garlic bulbs, whispering with one finger on her lips, stern face', ['이거 오늘 안에 다 까놔라. 애비한테는, 말하지 말고./']),
+('a2', 'A very big burlap sack full of garlic bulbs, standing open on a living room floor, garlic bulbs spilling out, nobody', ['시어머니가 거실에 내려놓은 건, 마대 자루였습니다.', '마늘이 이십 킬로, 들어 있었어요./']),
+('a3', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on a sofa with both hands on her belly, calm gentle face, looking at the viewer', ['저는 올해 서른둘, 혜진이라고 합니다.', '그때 저는, 임신 팔 개월이었습니다./']),
+('a4', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, looking down at a big burlap sack full of garlic bulbs on the floor, surprised worried face, living room', ['어머니, 이걸 다요?']),
+('a5', 'Close-up portrait of 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, waving her hand dismissively, proud stern face', ['앉아서 하는 건데 뭐가 힘드니. 나는 만삭에도 밭을 맸다./']),
+('a6', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on the floor on spread plain paper, peeling garlic, a big burlap sack full of garlic bulbs beside her', ['저는 싫다는 말을 잘 못하는 사람이에요.', '신문지를 깔고, 바닥에 앉았습니다./']),
+('b1', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on the floor holding her lower back with one hand, painful tired face, garlic bulbs around her', ['배가 불러서 몸이 앞으로 숙여지지 않았어요.', '무릎을 세우면 배가 눌리고, 다리를 뻗으면 허리가 끊어질 것 같았습니다./']),
+('b2', "Close-up of a woman's hands peeling garlic cloves, reddened sore fingertips, a bowl of peeled garlic", ['두 시간이 지나니까, 손톱 밑이 따갑기 시작했어요.', '네 시간이 지나니까, 손끝에 감각이 없었습니다./']),
+('b3', 'A half-full burlap sack of garlic beside a bowl of peeled garlic and garlic skins on a living room floor, evening light, nobody', ['자루는, 반도 줄지 않았어요./']),
+('b4', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on the floor among garlic, holding a smartphone to her ear, uneasy face, evening', ['저녁에 남편이 전화를 했습니다. 오늘 뭐 했어? 목소리가 왜 그래?']),
+('b5', 'Close-up portrait of 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, shaking her head with a warning look, finger on her lips', ['옆에서 어머님이, 고개를 저으셨어요./']),
+('b6', 'Close-up portrait of 32-year-old Korean woman with straight black hair in a low ponytail, lavender dress, holding a smartphone, forced smile with sad eyes, evening', ['그냥, 낮잠 잤어./', '그날 저는, 결혼하고 처음으로 남편한테 거짓말을 했습니다./']),
+('c1', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, at an apartment front door with two big burlap sacks of garlic, matter-of-fact face', ['일주일 뒤에, 어머님이 또 오셨어요.', '자루가, 두 개였습니다./']),
+('c2', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on a bed at night bending forward, holding her belly with both hands, frightened pained face, blue moonlight', ['그날 밤이었어요. 배가 돌처럼 딱딱하게 뭉치더니, 풀리지를 않았습니다./']),
+('c3', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, in bed at night, grabbing the sleeve of 35-year-old Korean man with short messy black hair, navy sweatshirt, who wakes up alarmed, lamp light', ['여보. 나, 배가 이상해./']),
+('c4', '50-year-old Korean male doctor in a white coat, speaking seriously beside a hospital bed, 32-year-old Korean woman with straight black hair in a low ponytail lying in the bed with a worried face', ['응급실에서 의사 선생님이 그러셨어요. 조기 진통입니다. 최근에 무리하신 일 있으세요?', '저는, 대답을 못 했습니다./']),
+('c5', '35-year-old Korean man with short messy black hair, navy sweatshirt, sitting by a hospital bed holding the hand of 32-year-old Korean woman with straight black hair in a low ponytail in a hospital gown, looking down at her fingers with a frozen face', ['그런데 남편이, 제 손을 잡고 있다가 가만히 멈추더군요.', '손끝이 다 벗겨져 있었거든요./']),
+('c6', "Close-up portrait of 35-year-old Korean man with short messy black hair, navy sweatshirt, confused worried face, holding a woman's hand near his face, hospital room at night", ['여보. 손에서 왜, 마늘 냄새가 나?/']),
+('d1', 'Close-up portrait of 32-year-old Korean woman with straight black hair in a low ponytail, in a pale hospital gown, bursting into tears, hospital bed', ['그 말에, 참았던 울음이 터졌습니다./']),
+('d2', '35-year-old Korean man with short messy black hair, navy sweatshirt, sitting silently by a hospital bed at night, clenched jaw, 32-year-old Korean woman with straight black hair in a low ponytail lying in bed talking with tears', ['남편은 끝까지 듣고, 아무 말도 하지 않았어요.']),
+('d3', '35-year-old Korean man with short messy black hair, navy sweatshirt, walking alone down a dim hospital corridor at night, seen from behind', ['제가 잠든 걸 보고, 혼자 집으로 갔습니다./']),
+('d4', '35-year-old Korean man with short messy black hair, navy sweatshirt, standing at an old house gate in the early morning, holding a large clear plastic tub full of peeled garlic, tired face', ['그리고 다음 날 아침, 시댁으로 갔대요. 깐 마늘을, 한 통 가득 들고요./']),
+('d5', "Close-up of a man's hands with red blistered fingertips held out open, navy sleeves, morning light", ['남편 손끝이, 다 부르터 있었습니다.']),
+('d6', '35-year-old Korean man with short messy black hair, navy sweatshirt, showing his hands to 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, sad angry face, she looks shocked, home kitchen', ['엄마. 나 밤새 이거 반 자루 깠어. 나도 이렇게 아픈데, 이걸 팔 개월 된 사람한테 시켰어?/']),
+('e1', 'Close-up portrait of 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, flustered face, looking away, home kitchen', ['나는, 그렇게 힘든 줄 몰랐다. 나 때는 다 그러고 살았어./']),
+('e2', 'Close-up portrait of 35-year-old Korean man with short messy black hair, navy sweatshirt, wet eyes, speaking firmly, home kitchen', ['엄마가 그러고 살아서 힘들었으면, 이 사람한테는 시키지 말았어야지./']),
+('e3', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, sitting alone at a kitchen table, head bowed, speechless, a tub of peeled garlic on the table', ['어머님은, 아무 말씀도 못 하셨다고 합니다./']),
+('e4', '32-year-old Korean woman with straight black hair in a low ponytail, in a pale hospital gown, lying in a hospital bed, hand on her pregnant belly, relieved soft smile, sunlight', ['저는 이 주를 병원에 누워 있었습니다. 다행히 아기는, 무사했어요./']),
+('e5', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, standing hesitantly at the open door of a hospital room, holding a white envelope with both hands, ashamed face', ['퇴원하는 날, 어머님이 병실에 오셨습니다. 문 앞에서, 들어오지도 못하고 서 계시더군요.', '손에, 봉투를 하나 들고 계셨어요./']),
+('e6', 'Close-up portrait of 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, eyes lowered, speaking quietly, hospital room', ['그거, 우리 먹을 마늘 아니었다./']),
+('f1', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, at a busy traditional market, receiving a big burlap sack full of garlic bulbs from a market vendor, tired back', ['시장에서 받아 온, 부업이었습니다. 한 자루 까면, 이만 원이요./']),
+('f2', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, sitting alone on the floor of a small dim room late at night peeling garlic beside a big burlap sack full of garlic bulbs, bent back, lonely', ['유모차가 그렇게 비싸다며. 내가 하나 사주고 싶어서. 그런데 손가락이 굽어서, 더는 못 까겠더라./']),
+('f3', "Close-up of an elderly woman's wrinkled hands with swollen bent finger joints, resting on a white envelope", ['어머님 손을, 그때 처음 자세히 봤습니다.', '마디마디가, 다 휘어 있었어요./']),
+('f4', 'Close-up portrait of 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, embarrassed teary eyes, bitter smile, hospital room', ['애비한테 말하지 말라고 한 건, 부끄러워서 그랬다. 늙은이가 돈도 없으면서, 큰소리를 쳐놔서./']),
+('f5', '32-year-old Korean woman with straight black hair in a low ponytail, in a pale hospital gown, sitting on a hospital bed, conflicted sad face, looking down', ['마음이 이상했습니다. 미운데, 미워할 수가 없고. 불쌍한데, 용서는 안 되고요./']),
+('f6', '32-year-old Korean woman with straight black hair in a low ponytail, in a pale hospital gown, gently handing a white envelope back to 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, hospital room, both teary', ['저는 봉투를, 돌려드렸어요.', '어머니. 저는 유모차보다, 힘들지 않냐는 말 한마디가 더 필요했어요./']),
+('g1', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, crying with her face down, holding the hand of 32-year-old Korean woman with straight black hair in a low ponytail, who sits on a hospital bed', ['어머님이, 한참을 우셨습니다.', '힘들었지. 미안하다. 내가, 잘못했다./']),
+('g2', 'A newborn baby girl sleeping, wrapped in a white blanket in a hospital crib, soft sunlight, nobody else', ['아기는 제날짜를 거의 다 채우고 나왔습니다. 삼 킬로, 딸이에요./']),
+('g3', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, pushing a baby stroller happily along a tree-lined park path in spring sunlight', ['유모차는 남편하고 중고로 샀습니다.', '어머님은 지금, 그 유모차를 제일 많이 미시는 분이에요./']),
+('g4', '32-year-old Korean woman with straight black hair in a low ponytail, 35-year-old Korean man with short messy black hair, navy sweatshirt and 66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, sitting together at a home dining table with a baby in a high chair, smiling, warm lamp', ['그래도 저희 집에는, 규칙이 하나 생겼습니다.', '남편한테는 말하지 말라는 말은, 이제 아무도 하지 않아요./']),
+('g5', 'A plain baby stroller beside a small basket of garlic bulbs in a sunny living room, calm, nobody', ['좋은 마음으로 한 일이면, 괜찮은 걸까요. 여러분은 어떻게 생각하세요.', '댓글로 이야기 들려주세요. 다음 주에도, 새로운 이야기를 들고 오겠습니다./']),
+]
+V=[
+('va', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, standing beside a big burlap sack full of garlic bulbs, whispering with one finger on her lips, stern face, living room'),
+('vb', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, standing in a living room, both hands on her belly, uneasy face'),
+('vc', '66-year-old Korean woman with short permed gray hair, floral quilted vest over a brown sweater, waving her hand dismissively, proud stern face, living room'),
+('vd', '32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting on a bed at night, holding her belly, frightened pained face, blue moonlight'),
+('ve', "35-year-old Korean man with short messy black hair, navy sweatshirt, beside a hospital bed, holding a woman's hand near his face, confused worried face, night"),
+]
+SHORT=[
+('va', '', ['a1_0/']),
+('vb', '', ['a3_1/']),
+('vc', '', ['a5_0/']),
+('vd', '', ['c3_0/']),
+('ve', '', ['c6_0/']),
+]
+NARR='dl'
+ROLE={'a1_0': 'gm', 'a5_0': 'gm', 'e1_0': 'gm', 'e6_0': 'gm', 'f2_0': 'gm', 'f4_0': 'gm', 'g1_1': 'gm'}
+T=[
+('t1', 'On the right side of the picture, 32-year-old Korean woman with straight black hair in a low ponytail, loose lavender maternity dress, heavily pregnant, sitting beside a very big burlap sack full of garlic bulbs, exhausted sad face, one hand on her belly; the left half is an empty plain warm beige wall'),
+]
