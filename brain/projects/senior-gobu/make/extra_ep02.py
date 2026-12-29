@@ -13,10 +13,10 @@ P=(70,66,74)
 g=op("g1")
 for px in(270,1140):
     for r in range(5): 
-        for c in range(2): hand(g,"김경자",px+c*400+random.uniform(-15,15),165+r*205,150,P,1.25)
+        for c in range(2): hand(g,"김수진",px+c*400+random.uniform(-15,15),165+r*205,150,P,1.25)
 g.save("img/g1.png")
-l=op("l2");hand(l,"김경자",270,560,290,P,.8);hand(l,"박순례",1130,570,290,P,1.1);l.save("img/l2.png")
+l=op("l2");hand(l,"김수진",270,560,290,P,.8);hand(l,"박순례",1130,570,290,P,1.1);l.save("img/l2.png")
 j=op("j2");ImageDraw.Draw(j).text((1523,562),"박순례",font=ImageFont.truetype("NanumGothic-ExtraBold.ttf",92),fill=(60,56,60),anchor="mm");j.save("img/j2.png")
 t=Image.open("img/i2.png").convert("RGB").resize((1536,864),3).crop((130,60,1410,780));d=ImageDraw.Draw(t);G=ImageFont.truetype("NanumGothic-ExtraBold.ttf",136)
-for i,(s,c) in enumerate((("43년 만에",(255,255,255)),("부른 이름",(255,221,64)))): d.text((36,400+i*150),s,font=G,fill=c,stroke_width=12,stroke_fill=(20,16,20))
+for i,(s,c) in enumerate((("10년 만에",(255,255,255)),("부른 이름",(255,221,64)))): d.text((36,400+i*150),s,font=G,fill=c,stroke_width=12,stroke_fill=(20,16,20))
 t.save("out/thumb.png")
